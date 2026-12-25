@@ -1,0 +1,4813 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX000001">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+      <float name="Gravity">196.2</float>
+      <float name="FallenPartsDestroyHeight">-200</float>
+    </Properties>
+  </Item>
+  <Item class="Lighting" referent="RBX000002">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="ClockTime">0</float>
+      <float name="Brightness">1.65</float>
+      <bool name="GlobalShadows">true</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX000003">
+    <Properties><string name="Name">ReplicatedStorage</string></Properties>
+    <Item class="Folder" referent="RBX000004">
+      <Properties><string name="Name">Shared</string></Properties>
+      <Item class="ModuleScript" referent="RBX000005">
+        <Properties>
+          <string name="Name">Constants</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local Types = require(script.Parent.Types)
+
+local Constants = {}
+
+Constants.GAME_NAME = "SHIFT // RUN"
+Constants.TOTAL_STAGES = 10
+Constants.KILL_HEIGHT = -40
+Constants.FALLEN_PARTS_DESTROY_HEIGHT = -200
+
+Constants.DEFAULT_WALK_SPEED = 16
+Constants.DEFAULT_JUMP_HEIGHT = 7.2
+Constants.DEFAULT_GRAVITY = 196.2
+Constants.JUMP_PAD_POWER = 92
+Constants.JUMP_PAD_COOLDOWN = 0.35
+Constants.DOUBLE_JUMP_POWER = 54
+Constants.PHASE_COOLDOWN = 0.14
+
+Constants.SHARD_VALUE = 10
+Constants.BONUS_SHARD_VALUE = 25
+Constants.FINISH_BONUS_SHARDS = 150
+Constants.SHARD_RESPAWN_SECONDS = 30
+
+Constants.HAZARD_DEBOUNCE = 0.45
+Constants.RESET_COOLDOWN = 0.45
+Constants.RUN_START_Z_THRESHOLD = -12
+
+Constants.DATASTORE_NAME = "ShiftRun_PlayerData_v1"
+Constants.DATASTORE_RETRIES = 3
+Constants.AUTOSAVE_INTERVAL = 60
+
+Constants.Phases = {
+	CYAN = "CYAN" :: Types.PhaseType,
+	MAGENTA = "MAGENTA" :: Types.PhaseType,
+}
+
+Constants.Tags = {
+	PHASE_CYAN = "PhaseCyan",
+	PHASE_MAGENTA = "PhaseMagenta",
+	HAZARD = "Hazard",
+	CHECKPOINT = "Checkpoint",
+	JUMP_PAD = "JumpPad",
+	SHARD = "Shard",
+	FINISH_PORTAL = "FinishPortal",
+	MOVING_PLATFORM = "MovingPlatform",
+	PORTAL_RING = "PortalRing",
+}
+
+Constants.PlatformVisuals = {
+	SOLID_TRANSPARENCY = 0.05,
+	GHOST_TRANSPARENCY = 0.78,
+	OUTLINE_SOLID_TRANSPARENCY = 0.04,
+	OUTLINE_GHOST_TRANSPARENCY = 0.74,
+	OUTLINE_SOLID_THICKNESS = 0.065,
+	OUTLINE_GHOST_THICKNESS = 0.025,
+	OUTLINE_SOLID_SURFACE = 0.82,
+	OUTLINE_GHOST_SURFACE = 0.96,
+}
+
+Constants.Colors = {
+	Cyan = Color3.fromRGB(0, 238, 255),
+	CyanDeep = Color3.fromRGB(0, 128, 165),
+	Magenta = Color3.fromRGB(255, 42, 185),
+	MagentaDeep = Color3.fromRGB(145, 22, 108),
+	NeutralDeck = Color3.fromRGB(28, 34, 50),
+	NeutralTrim = Color3.fromRGB(205, 222, 245),
+	NeutralPillar = Color3.fromRGB(18, 22, 34),
+	CheckpointIdle = Color3.fromRGB(120, 138, 172),
+	CheckpointActive = Color3.fromRGB(68, 255, 178),
+	Hazard = Color3.fromRGB(255, 46, 78),
+	HazardCore = Color3.fromRGB(255, 145, 162),
+	JumpPad = Color3.fromRGB(132, 255, 62),
+	Shard = Color3.fromRGB(255, 214, 56),
+	BonusShard = Color3.fromRGB(255, 122, 255),
+	FinishGold = Color3.fromRGB(255, 228, 118),
+	BgDark = Color3.fromRGB(9, 13, 24),
+	BgPanel = Color3.fromRGB(15, 21, 36),
+	BgPanelLight = Color3.fromRGB(24, 33, 54),
+	BorderSubtle = Color3.fromRGB(58, 76, 112),
+	TextPrimary = Color3.fromRGB(242, 247, 255),
+	TextMuted = Color3.fromRGB(148, 166, 198),
+	Success = Color3.fromRGB(72, 255, 176),
+	Warn = Color3.fromRGB(255, 196, 68),
+	Error = Color3.fromRGB(255, 76, 98),
+}
+
+Constants.Shop = {
+	Trails = {
+		{
+			id = "cyan_pulse",
+			name = "Cyan Pulse",
+			cost = 0,
+			description = "Standard neural runner stream.",
+			colors = {
+				Color3.fromRGB(0, 238, 255),
+				Color3.fromRGB(60, 140, 255),
+			},
+			lifetime = 0.38,
+			lightEmission = 0.85,
+		} :: Types.TrailItem,
+		{
+			id = "solar_gold",
+			name = "Solar Gold",
+			cost = 50,
+			description = "Blazing amber-gold photon wake.",
+			colors = {
+				Color3.fromRGB(255, 242, 140),
+				Color3.fromRGB(255, 168, 32),
+				Color3.fromRGB(255, 92, 24),
+			},
+			lifetime = 0.45,
+			lightEmission = 0.9,
+		} :: Types.TrailItem,
+		{
+			id = "neon_violet",
+			name = "Neon Violet",
+			cost = 100,
+			description = "Hyper-saturated plasma arc.",
+			colors = {
+				Color3.fromRGB(190, 96, 255),
+				Color3.fromRGB(255, 42, 185),
+				Color3.fromRGB(92, 24, 255),
+			},
+			lifetime = 0.5,
+			lightEmission = 0.95,
+		} :: Types.TrailItem,
+		{
+			id = "hyper_rainbow",
+			name = "Hyper Prism",
+			cost = 250,
+			description = "Full-spectrum chromatic overdrive.",
+			colors = {
+				Color3.fromRGB(255, 58, 92),
+				Color3.fromRGB(255, 192, 48),
+				Color3.fromRGB(82, 255, 142),
+				Color3.fromRGB(0, 238, 255),
+				Color3.fromRGB(185, 86, 255),
+			},
+			lifetime = 0.6,
+			lightEmission = 1.0,
+		} :: Types.TrailItem,
+	},
+	Upgrades = {
+		{
+			id = "double_jump",
+			name = "Double Jump",
+			cost = 150,
+			description = "Trigger one extra mid-air jump per ground touch.",
+		} :: Types.UpgradeItem,
+	},
+}
+
+Constants.DEFAULT_TRAIL_ID = "cyan_pulse"
+
+Constants.Remotes = {
+	FOLDER_NAME = "ShiftRunRemotes",
+	Events = {
+		"PhaseChanged",
+		"StateUpdated",
+		"Notification",
+		"RunCompleted",
+		"ShardCollected",
+		"ShardRespawned",
+		"CheckpointReached",
+		"PlayerHazardHit",
+		"JumpPadUsed",
+		"RequestReset",
+		"RunTimerStarted",
+	},
+	Functions = {
+		"GetInitialState",
+		"PurchaseItem",
+		"EquipTrail",
+	},
+}
+
+function Constants.findTrail(trailId: string): Types.TrailItem?
+	for _, item in Constants.Shop.Trails do
+		if item.id == trailId then
+			return item
+		end
+	end
+	return nil
+end
+
+function Constants.findUpgrade(upgradeId: string): Types.UpgradeItem?
+	for _, item in Constants.Shop.Upgrades do
+		if item.id == upgradeId then
+			return item
+		end
+	end
+	return nil
+end
+
+function Constants.formatTime(seconds: number?): string
+	if seconds == nil or seconds <= 0 then
+		return "--:--.--"
+	end
+	local totalHundredths = math.floor(seconds * 100 + 0.5)
+	local mins = math.floor(totalHundredths / 6000)
+	local secs = math.floor((totalHundredths % 6000) / 100)
+	local hundredths = totalHundredths % 100
+	return string.format("%02d:%02d.%02d", mins, secs, hundredths)
+end
+
+function Constants.makeColorSequence(colors: { Color3 }): ColorSequence
+	local count = #colors
+	if count == 0 then
+		return ColorSequence.new(Color3.new(1, 1, 1))
+	end
+	if count == 1 then
+		return ColorSequence.new(colors[1])
+	end
+	local keypoints: { ColorSequenceKeypoint } = table.create(count)
+	for i, c in colors do
+		local t = (i - 1) / (count - 1)
+		table.insert(keypoints, ColorSequenceKeypoint.new(t, c))
+	end
+	return ColorSequence.new(keypoints)
+end
+
+return Constants
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000006">
+        <Properties>
+          <string name="Name">Types</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+export type PhaseType = "CYAN" | "MAGENTA"
+
+export type ToastKind = "info" | "success" | "warn" | "error" | "gold"
+
+export type TrailItem = {
+	id: string,
+	name: string,
+	cost: number,
+	description: string,
+	colors: { Color3 },
+	lifetime: number,
+	lightEmission: number,
+}
+
+export type UpgradeItem = {
+	id: string,
+	name: string,
+	cost: number,
+	description: string,
+}
+
+export type PlayerData = {
+	Shards: number,
+	BestTime: number?,
+	OwnedTrails: { string },
+	EquippedTrail: string,
+	OwnsDoubleJump: boolean,
+	Completions: number,
+}
+
+export type PlayerStateSnapshot = {
+	Shards: number,
+	CurrentStage: number,
+	BestTime: number?,
+	RunActive: boolean,
+	ElapsedTime: number,
+	FinishedRun: boolean,
+	OwnedTrails: { string },
+	EquippedTrail: string,
+	OwnsDoubleJump: boolean,
+	Completions: number,
+}
+
+export type ShopActionResult = {
+	ok: boolean,
+	message: string,
+	state: PlayerStateSnapshot?,
+}
+
+export type RunCompletePayload = {
+	finishTime: number,
+	bestTime: number,
+	isNewBest: boolean,
+	bonusShards: number,
+	completions: number,
+}
+
+export type ToastPayload = {
+	text: string,
+	kind: ToastKind,
+}
+
+export type ShardCollectedPayload = {
+	shardId: string,
+	amount: number,
+	isBonus: boolean,
+	position: Vector3,
+}
+
+export type ResetMode = "checkpoint" | "speedrun"
+
+return {}
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000007">
+        <Properties>
+          <string name="Name">Net</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Constants = require(script.Parent.Constants)
+
+local Net = {}
+
+local cachedFolder: Folder? = nil
+
+local function getOrCreateFolder(): Folder
+	if cachedFolder and cachedFolder.Parent then
+		return cachedFolder
+	end
+
+	local existing = ReplicatedStorage:FindFirstChild(Constants.Remotes.FOLDER_NAME)
+	if existing and existing:IsA("Folder") then
+		cachedFolder = existing
+		return existing
+	end
+
+	if RunService:IsServer() then
+		local folder = Instance.new("Folder")
+		folder.Name = Constants.Remotes.FOLDER_NAME
+		folder.Parent = ReplicatedStorage
+		cachedFolder = folder
+		return folder
+	end
+
+	local waited = ReplicatedStorage:WaitForChild(Constants.Remotes.FOLDER_NAME, 15)
+	if not waited or not waited:IsA("Folder") then
+		error(
+			string.format(
+				"[Net] Timed out waiting for ReplicatedStorage.%s. Ensure Server bootstrap calls Net.initServer().",
+				Constants.Remotes.FOLDER_NAME
+			)
+		)
+	end
+	cachedFolder = waited
+	return waited
+end
+
+function Net.initServer(): ()
+	assert(RunService:IsServer(), "[Net] initServer can only be called on the server")
+	local folder = getOrCreateFolder()
+
+	for _, eventName in Constants.Remotes.Events do
+		local existing = folder:FindFirstChild(eventName)
+		if existing and not existing:IsA("RemoteEvent") then
+			existing:Destroy()
+			existing = nil
+		end
+		if not existing then
+			local remote = Instance.new("RemoteEvent")
+			remote.Name = eventName
+			remote.Parent = folder
+		end
+	end
+
+	for _, funcName in Constants.Remotes.Functions do
+		local existing = folder:FindFirstChild(funcName)
+		if existing and not existing:IsA("RemoteFunction") then
+			existing:Destroy()
+			existing = nil
+		end
+		if not existing then
+			local remote = Instance.new("RemoteFunction")
+			remote.Name = funcName
+			remote.Parent = folder
+		end
+	end
+end
+
+function Net.getEvent(name: string): RemoteEvent
+	local folder = getOrCreateFolder()
+	local existing = folder:FindFirstChild(name)
+	if existing and existing:IsA("RemoteEvent") then
+		return existing
+	end
+
+	if RunService:IsServer() then
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = name
+		remote.Parent = folder
+		return remote
+	end
+
+	local waited = folder:WaitForChild(name, 10)
+	if not waited or not waited:IsA("RemoteEvent") then
+		error(string.format("[Net] RemoteEvent '%s' not found in %s", name, Constants.Remotes.FOLDER_NAME))
+	end
+	return waited
+end
+
+function Net.getFunction(name: string): RemoteFunction
+	local folder = getOrCreateFolder()
+	local existing = folder:FindFirstChild(name)
+	if existing and existing:IsA("RemoteFunction") then
+		return existing
+	end
+
+	if RunService:IsServer() then
+		local remote = Instance.new("RemoteFunction")
+		remote.Name = name
+		remote.Parent = folder
+		return remote
+	end
+
+	local waited = folder:WaitForChild(name, 10)
+	if not waited or not waited:IsA("RemoteFunction") then
+		error(string.format("[Net] RemoteFunction '%s' not found in %s", name, Constants.Remotes.FOLDER_NAME))
+	end
+	return waited
+end
+
+return Net
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX000008">
+    <Properties><string name="Name">ServerScriptService</string></Properties>
+    <Item class="Script" referent="RBX000009">
+      <Properties>
+        <string name="Name">Server</string>
+        <token name="RunContext">0</token>
+        <ProtectedString name="Source"><![CDATA[--!strict
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Net = require(Shared.Net)
+
+local DataService = require(script.DataService)
+local WorldBuilder = require(script.WorldBuilder)
+local GameService = require(script.GameService)
+
+-- Deterministic physics configuration so jump reach math always holds
+Workspace.Gravity = Constants.DEFAULT_GRAVITY
+pcall(function()
+	Workspace.FallenPartsDestroyHeight = Constants.FALLEN_PARTS_DESTROY_HEIGHT
+end)
+pcall(function()
+	StarterPlayer.CharacterUseJumpPower = false
+	StarterPlayer.CharacterJumpHeight = Constants.DEFAULT_JUMP_HEIGHT
+	StarterPlayer.CharacterWalkSpeed = Constants.DEFAULT_WALK_SPEED
+end)
+
+-- Strict dependency order:
+-- 1. Network remotes
+Net.initServer()
+
+-- 2. DataStore wrapper (with graceful Studio fallback)
+DataService.init()
+
+-- 3. Procedural world & all 10 stages
+local worldHandle = WorldBuilder.buildWorld()
+
+-- 4. Gameplay loop, validation, checkpoints, shop & player lifecycle
+GameService.init(worldHandle)
+
+print(string.format("[%s] Server initialized successfully.", Constants.GAME_NAME))
+]]></ProtectedString>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX000010">
+        <Properties>
+          <string name="Name">DataService</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Types = require(Shared.Types)
+
+local DataService = {}
+
+local store: DataStore? = nil
+local useMemoryFallback = false
+local warnedFallback = false
+
+local sessionData: { [number]: Types.PlayerData } = {}
+local loadedUsers: { [number]: boolean } = {}
+local savingUsers: { [number]: boolean } = {}
+local autoSaveStarted = false
+local bindToCloseRegistered = false
+
+local function createDefaultData(): Types.PlayerData
+	return {
+		Shards = 0,
+		BestTime = nil,
+		OwnedTrails = { Constants.DEFAULT_TRAIL_ID },
+		EquippedTrail = Constants.DEFAULT_TRAIL_ID,
+		OwnsDoubleJump = false,
+		Completions = 0,
+	}
+end
+
+local function cloneArray(arr: { string }): { string }
+	local out: { string } = table.create(#arr)
+	for i, v in arr do
+		out[i] = v
+	end
+	return out
+end
+
+local function sanitizeData(raw: any): Types.PlayerData
+	local defaults = createDefaultData()
+	if typeof(raw) ~= "table" then
+		return defaults
+	end
+
+	local shards = raw.Shards
+	if typeof(shards) == "number" and shards == shards and shards >= 0 then
+		defaults.Shards = math.floor(shards)
+	end
+
+	local bestTime = raw.BestTime
+	if typeof(bestTime) == "number" and bestTime == bestTime and bestTime > 0 and bestTime < 86400 then
+		defaults.BestTime = bestTime
+	end
+
+	local completions = raw.Completions
+	if typeof(completions) == "number" and completions == completions and completions >= 0 then
+		defaults.Completions = math.floor(completions)
+	end
+
+	local ownsDoubleJump = raw.OwnsDoubleJump
+	if typeof(ownsDoubleJump) == "boolean" then
+		defaults.OwnsDoubleJump = ownsDoubleJump
+	end
+
+	local seen: { [string]: boolean } = {}
+	local owned: { string } = {}
+	if typeof(raw.OwnedTrails) == "table" then
+		for _, id in raw.OwnedTrails do
+			if typeof(id) == "string" and not seen[id] and Constants.findTrail(id) ~= nil then
+				seen[id] = true
+				table.insert(owned, id)
+			end
+		end
+	end
+
+	if not seen[Constants.DEFAULT_TRAIL_ID] then
+		table.insert(owned, 1, Constants.DEFAULT_TRAIL_ID)
+		seen[Constants.DEFAULT_TRAIL_ID] = true
+	end
+	defaults.OwnedTrails = owned
+
+	local equipped = raw.EquippedTrail
+	if typeof(equipped) == "string" and seen[equipped] then
+		defaults.EquippedTrail = equipped
+	else
+		defaults.EquippedTrail = Constants.DEFAULT_TRAIL_ID
+	end
+
+	return defaults
+end
+
+local function enableFallback(reason: string): ()
+	useMemoryFallback = true
+	if not warnedFallback then
+		warnedFallback = true
+		warn(
+			string.format(
+				"[DataService] Using in-memory session fallback (DataStore unavailable): %s. "
+					.. "To enable persistence in Roblox Studio, publish the place and turn on Game Settings -> Security -> Enable Studio Access to API Services.",
+				reason
+			)
+		)
+	end
+end
+
+function DataService.isUsingFallback(): boolean
+	return useMemoryFallback
+end
+
+function DataService.init(): ()
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(Constants.DATASTORE_NAME)
+	end)
+
+	if ok and result then
+		store = result
+	else
+		enableFallback(tostring(result))
+	end
+
+	if not autoSaveStarted then
+		autoSaveStarted = true
+		task.spawn(function()
+			while true do
+				task.wait(Constants.AUTOSAVE_INTERVAL)
+				if not useMemoryFallback then
+					for _, player in Players:GetPlayers() do
+						if loadedUsers[player.UserId] then
+							task.spawn(function()
+								DataService.savePlayer(player, false)
+							end)
+						end
+					end
+				end
+			end
+		end)
+	end
+
+	if not bindToCloseRegistered then
+		bindToCloseRegistered = true
+		game:BindToClose(function()
+			if useMemoryFallback then
+				return
+			end
+			local players = Players:GetPlayers()
+			if #players == 0 then
+				return
+			end
+
+			local remaining = 0
+			for _, player in players do
+				if loadedUsers[player.UserId] then
+					remaining += 1
+					task.spawn(function()
+						DataService.savePlayer(player, true)
+						remaining -= 1
+					end)
+				end
+			end
+
+			local deadline = os.clock() + 8
+			while remaining > 0 and os.clock() < deadline do
+				task.wait(0.1)
+			end
+		end)
+	end
+end
+
+function DataService.loadPlayer(player: Player): Types.PlayerData
+	local userId = player.UserId
+	if sessionData[userId] then
+		return sessionData[userId]
+	end
+
+	local data: Types.PlayerData = createDefaultData()
+
+	if not useMemoryFallback and store then
+		local key = string.format("player_%d", userId)
+		local loaded = false
+		local lastErr = ""
+
+		for attempt = 1, Constants.DATASTORE_RETRIES do
+			local ok, result = pcall(function()
+				return store:GetAsync(key)
+			end)
+			if ok then
+				data = sanitizeData(result)
+				loaded = true
+				break
+			else
+				lastErr = tostring(result)
+				-- Detect Studio API access disabled or unpublished game immediately
+				if
+					string.find(lastErr, "StudioAccessToApisNotAllowed", 1, true)
+					or string.find(lastErr, "403", 1, true)
+					or string.find(lastErr, "API Services", 1, true)
+					or string.find(lastErr, "must be published", 1, true)
+				then
+					enableFallback(lastErr)
+					break
+				end
+				if attempt < Constants.DATASTORE_RETRIES then
+					task.wait(0.6 * attempt)
+				end
+			end
+		end
+
+		if not loaded and not useMemoryFallback then
+			warn(string.format("[DataService] Failed to load data for %s (%d): %s", player.Name, userId, lastErr))
+		end
+	end
+
+	-- Guard if player already left while GetAsync was yielding
+	if player.Parent ~= Players then
+		return data
+	end
+
+	sessionData[userId] = data
+	loadedUsers[userId] = true
+	return data
+end
+
+function DataService.savePlayer(player: Player, _isClosing: boolean?): boolean
+	local userId = player.UserId
+	local data = sessionData[userId]
+	if not data or not loadedUsers[userId] then
+		return false
+	end
+	if useMemoryFallback or not store then
+		return false
+	end
+	if savingUsers[userId] then
+		return false
+	end
+
+	savingUsers[userId] = true
+	local snapshot = sanitizeData(data)
+	local key = string.format("player_%d", userId)
+	local saved = false
+	local lastErr = ""
+
+	for attempt = 1, Constants.DATASTORE_RETRIES do
+		local ok, err = pcall(function()
+			store:UpdateAsync(key, function()
+				return {
+					Shards = snapshot.Shards,
+					BestTime = snapshot.BestTime,
+					OwnedTrails = cloneArray(snapshot.OwnedTrails),
+					EquippedTrail = snapshot.EquippedTrail,
+					OwnsDoubleJump = snapshot.OwnsDoubleJump,
+					Completions = snapshot.Completions,
+				}
+			end)
+		end)
+		if ok then
+			saved = true
+			break
+		else
+			lastErr = tostring(err)
+			if
+				string.find(lastErr, "StudioAccessToApisNotAllowed", 1, true)
+				or string.find(lastErr, "403", 1, true)
+				or string.find(lastErr, "API Services", 1, true)
+			then
+				enableFallback(lastErr)
+				break
+			end
+			if attempt < Constants.DATASTORE_RETRIES then
+				task.wait(0.6 * attempt)
+			end
+		end
+	end
+
+	savingUsers[userId] = nil
+	if not saved and not useMemoryFallback then
+		warn(string.format("[DataService] Failed to save data for %s (%d): %s", player.Name, userId, lastErr))
+	end
+	return saved
+end
+
+function DataService.releasePlayer(player: Player): ()
+	local userId = player.UserId
+	if loadedUsers[userId] and not useMemoryFallback then
+		DataService.savePlayer(player, false)
+	end
+	sessionData[userId] = nil
+	loadedUsers[userId] = nil
+	savingUsers[userId] = nil
+end
+
+function DataService.getData(player: Player): Types.PlayerData?
+	return sessionData[player.UserId]
+end
+
+function DataService.cloneOwnedTrails(player: Player): { string }
+	local data = sessionData[player.UserId]
+	if not data then
+		return { Constants.DEFAULT_TRAIL_ID }
+	end
+	return cloneArray(data.OwnedTrails)
+end
+
+function DataService.ownsTrail(player: Player, trailId: string): boolean
+	local data = sessionData[player.UserId]
+	if not data then
+		return false
+	end
+	for _, ownedId in data.OwnedTrails do
+		if ownedId == trailId then
+			return true
+		end
+	end
+	return false
+end
+
+function DataService.addShards(player: Player, amount: number): number
+	local data = sessionData[player.UserId]
+	if not data or amount <= 0 then
+		return if data then data.Shards else 0
+	end
+	data.Shards += math.floor(amount)
+	return data.Shards
+end
+
+function DataService.spendShards(player: Player, amount: number): boolean
+	local data = sessionData[player.UserId]
+	if not data or amount < 0 then
+		return false
+	end
+	local cost = math.floor(amount)
+	if data.Shards < cost then
+		return false
+	end
+	data.Shards -= cost
+	return true
+end
+
+function DataService.unlockTrail(player: Player, trailId: string): boolean
+	local data = sessionData[player.UserId]
+	if not data then
+		return false
+	end
+	if not Constants.findTrail(trailId) then
+		return false
+	end
+	if DataService.ownsTrail(player, trailId) then
+		return false
+	end
+	table.insert(data.OwnedTrails, trailId)
+	return true
+end
+
+function DataService.setEquippedTrail(player: Player, trailId: string): boolean
+	local data = sessionData[player.UserId]
+	if not data then
+		return false
+	end
+	if not DataService.ownsTrail(player, trailId) then
+		return false
+	end
+	data.EquippedTrail = trailId
+	return true
+end
+
+function DataService.unlockDoubleJump(player: Player): boolean
+	local data = sessionData[player.UserId]
+	if not data or data.OwnsDoubleJump then
+		return false
+	end
+	data.OwnsDoubleJump = true
+	return true
+end
+
+function DataService.recordCompletion(player: Player, elapsedSeconds: number): boolean
+	local data = sessionData[player.UserId]
+	if not data then
+		return false
+	end
+	data.Completions += 1
+	local isNewBest = false
+	if data.BestTime == nil or elapsedSeconds < data.BestTime then
+		data.BestTime = elapsedSeconds
+		isNewBest = true
+	end
+	return isNewBest
+end
+
+return DataService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000011">
+        <Properties>
+          <string name="Name">WorldBuilder</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+
+local WorldBuilder = {}
+
+export type CheckpointInfo = {
+	stage: number,
+	part: BasePart,
+	spawnCFrame: CFrame,
+}
+
+export type WorldHandle = {
+	rootFolder: Folder,
+	lobbySpawnCFrame: CFrame,
+	checkpoints: { [number]: CheckpointInfo },
+	finishPortalPart: BasePart,
+	celebrateFinish: () -> (),
+	stopAnimations: () -> (),
+}
+
+type MovingEntry = {
+	part: BasePart,
+	basePos: Vector3,
+	offset: Vector3,
+	speed: number,
+	phase: number,
+	isPlatform: boolean,
+	lastPos: Vector3,
+}
+
+type Cursor = {
+	frontZ: number,
+	topY: number,
+	x: number,
+}
+
+local PLATFORM_THICKNESS = 2
+
+local function makePart(props: {
+	Name: string,
+	Size: Vector3,
+	CFrame: CFrame?,
+	Position: Vector3?,
+	Color: Color3,
+	Material: Enum.Material?,
+	Transparency: number?,
+	CanCollide: boolean?,
+	CanTouch: boolean?,
+	CanQuery: boolean?,
+	CastShadow: boolean?,
+	Parent: Instance,
+}): Part
+	local part = Instance.new("Part")
+	part.Name = props.Name
+	part.Anchored = true
+	part.Size = props.Size
+	if props.CFrame then
+		part.CFrame = props.CFrame
+	elseif props.Position then
+		part.Position = props.Position
+	end
+	part.Color = props.Color
+	part.Material = props.Material or Enum.Material.SmoothPlastic
+	part.Transparency = props.Transparency or 0
+	part.CanCollide = if props.CanCollide ~= nil then props.CanCollide else true
+	part.CanTouch = if props.CanTouch ~= nil then props.CanTouch else true
+	part.CanQuery = if props.CanQuery ~= nil then props.CanQuery else true
+	part.CastShadow = if props.CastShadow ~= nil then props.CastShadow else false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = props.Parent
+	return part
+end
+
+local function setupLighting(): ()
+	Lighting.ClockTime = 0
+	Lighting.Brightness = 1.65
+	Lighting.Ambient = Color3.fromRGB(40, 50, 82)
+	Lighting.OutdoorAmbient = Color3.fromRGB(52, 66, 108)
+	Lighting.EnvironmentDiffuseScale = 0.65
+	Lighting.EnvironmentSpecularScale = 0.85
+	Lighting.FogStart = 240
+	Lighting.FogEnd = 980
+	Lighting.FogColor = Color3.fromRGB(8, 12, 26)
+	Lighting.GlobalShadows = true
+
+	-- Remove existing procedural post effects on rebuild
+	for _, child in Lighting:GetChildren() do
+		if child:GetAttribute("ShiftRunManaged") == true then
+			child:Destroy()
+		end
+	end
+
+	local atmosphere = Instance.new("Atmosphere")
+	atmosphere.Name = "ShiftRunAtmosphere"
+	atmosphere.Density = 0.22
+	atmosphere.Offset = 0.28
+	atmosphere.Color = Color3.fromRGB(16, 28, 58)
+	atmosphere.Decay = Color3.fromRGB(36, 14, 54)
+	atmosphere.Glare = 0.14
+	atmosphere.Haze = 1.1
+	atmosphere:SetAttribute("ShiftRunManaged", true)
+	atmosphere.Parent = Lighting
+
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "ShiftRunBloom"
+	bloom.Intensity = 0.42
+	bloom.Size = 18
+	bloom.Threshold = 1.15
+	bloom:SetAttribute("ShiftRunManaged", true)
+	bloom.Parent = Lighting
+
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "ShiftRunColorCorrection"
+	cc.Brightness = 0.04
+	cc.Contrast = 0.12
+	cc.Saturation = 0.14
+	cc.TintColor = Color3.fromRGB(238, 244, 255)
+	cc:SetAttribute("ShiftRunManaged", true)
+	cc.Parent = Lighting
+end
+
+local function addSurfaceSign(
+	parent: BasePart,
+	face: Enum.NormalId,
+	text: string,
+	subText: string?,
+	accentColor: Color3
+): ()
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "SignGui"
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 36
+	gui.LightInfluence = 0
+	gui.AlwaysOnTop = false
+	gui.Parent = parent
+
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(10, 14, 26)
+	bg.BackgroundTransparency = 0.15
+	bg.BorderSizePixel = 0
+	bg.Parent = gui
+
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.Text = text
+	label.TextColor3 = accentColor
+	label.TextScaled = true
+	if subText and subText ~= "" then
+		label.Size = UDim2.new(0.92, 0, 0.56, 0)
+		label.Position = UDim2.new(0.04, 0, 0.08, 0)
+
+		local sub = Instance.new("TextLabel")
+		sub.BackgroundTransparency = 1
+		sub.Font = Enum.Font.GothamBold
+		sub.Text = subText
+		sub.TextColor3 = Constants.Colors.TextPrimary
+		sub.TextScaled = true
+		sub.Size = UDim2.new(0.88, 0, 0.28, 0)
+		sub.Position = UDim2.new(0.06, 0, 0.64, 0)
+		sub.Parent = bg
+	else
+		label.Size = UDim2.new(0.92, 0, 0.72, 0)
+		label.Position = UDim2.new(0.04, 0, 0.14, 0)
+	end
+	label.Parent = bg
+end
+
+local function createPlatform(
+	name: string,
+	centerTopPos: Vector3,
+	size: Vector3,
+	kind: "neutral" | "cyan" | "magenta",
+	parent: Instance
+): Part
+	local partCenter = Vector3.new(centerTopPos.X, centerTopPos.Y - size.Y * 0.5, centerTopPos.Z)
+
+	if kind == "neutral" then
+		local deck = makePart({
+			Name = name,
+			Size = size,
+			Position = partCenter,
+			Color = Constants.Colors.NeutralDeck,
+			Material = Enum.Material.SmoothPlastic,
+			Parent = parent,
+		})
+
+		-- Sleek glowing side edge trims for readability in dark skybox
+		local trimColor = Constants.Colors.NeutralTrim
+		for _, side in { -1, 1 } do
+			makePart({
+				Name = name .. "_EdgeTrim",
+				Size = Vector3.new(0.28, 0.22, size.Z),
+				Position = Vector3.new(
+					partCenter.X + side * (size.X * 0.5 - 0.14),
+					centerTopPos.Y + 0.02,
+					partCenter.Z
+				),
+				Color = trimColor,
+				Material = Enum.Material.Neon,
+				CanCollide = false,
+				CanTouch = false,
+				CanQuery = false,
+				Parent = deck,
+			})
+		end
+
+		return deck
+	end
+
+	local isCyan = (kind == "cyan")
+	local color = if isCyan then Constants.Colors.Cyan else Constants.Colors.Magenta
+	local tag = if isCyan then Constants.Tags.PHASE_CYAN else Constants.Tags.PHASE_MAGENTA
+
+	local platform = makePart({
+		Name = name,
+		Size = size,
+		Position = partCenter,
+		Color = color,
+		Material = Enum.Material.Glass,
+		Transparency = Constants.PlatformVisuals.SOLID_TRANSPARENCY,
+		Parent = parent,
+	})
+
+	local outline = Instance.new("SelectionBox")
+	outline.Name = "PhaseOutline"
+	outline.Adornee = platform
+	outline.Color3 = color
+	outline.LineThickness = Constants.PlatformVisuals.OUTLINE_SOLID_THICKNESS
+	outline.Transparency = Constants.PlatformVisuals.OUTLINE_SOLID_TRANSPARENCY
+	outline.SurfaceColor3 = color
+	outline.SurfaceTransparency = Constants.PlatformVisuals.OUTLINE_SOLID_SURFACE
+	outline.Parent = platform
+
+	CollectionService:AddTag(platform, tag)
+	return platform
+end
+
+local function advanceZ(cursor: Cursor, gap: number, deltaY: number, width: number, depth: number, xOverride: number?): (Vector3, Cursor)
+	local targetX = if xOverride ~= nil then xOverride else cursor.x
+	local topY = cursor.topY + deltaY
+	local centerZ = cursor.frontZ - gap - depth * 0.5
+	local newCursor: Cursor = {
+		frontZ = centerZ - depth * 0.5,
+		topY = topY,
+		x = targetX,
+	}
+	return Vector3.new(targetX, topY, centerZ), newCursor
+end
+
+local function createShard(shardCounter: { value: number }, pos: Vector3, isBonus: boolean, parent: Instance): Part
+	shardCounter.value += 1
+	local shardId = string.format("shard_%03d", shardCounter.value)
+	local color = if isBonus then Constants.Colors.BonusShard else Constants.Colors.Shard
+	local size = if isBonus then Vector3.new(2.0, 2.0, 2.0) else Vector3.new(1.55, 1.55, 1.55)
+
+	local shard = makePart({
+		Name = shardId,
+		Size = size,
+		CFrame = CFrame.new(pos) * CFrame.Angles(math.rad(45), math.rad(45), 0),
+		Color = color,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CanTouch = true,
+		CanQuery = false,
+		Parent = parent,
+	})
+
+	shard:SetAttribute("ShardId", shardId)
+	shard:SetAttribute("Value", if isBonus then Constants.BONUS_SHARD_VALUE else Constants.SHARD_VALUE)
+	shard:SetAttribute("IsBonus", isBonus)
+	shard:SetAttribute("BaseY", pos.Y)
+
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Brightness = if isBonus then 2.4 else 1.7
+	light.Range = if isBonus then 12 else 9
+	light.Parent = shard
+
+	CollectionService:AddTag(shard, Constants.Tags.SHARD)
+	return shard
+end
+
+local function createJumpPad(name: string, centerTopPos: Vector3, width: number, depth: number, parent: Instance): Part
+	local base = makePart({
+		Name = name,
+		Size = Vector3.new(width, 0.9, depth),
+		Position = Vector3.new(centerTopPos.X, centerTopPos.Y + 0.45, centerTopPos.Z),
+		Color = Constants.Colors.JumpPad,
+		Material = Enum.Material.Neon,
+		CanCollide = true,
+		CanTouch = true,
+		Parent = parent,
+	})
+	base:SetAttribute("Power", Constants.JUMP_PAD_POWER)
+
+	local frame = Instance.new("SelectionBox")
+	frame.Adornee = base
+	frame.Color3 = Color3.fromRGB(220, 255, 175)
+	frame.LineThickness = 0.06
+	frame.Transparency = 0.1
+	frame.Parent = base
+
+	local light = Instance.new("PointLight")
+	light.Color = Constants.Colors.JumpPad
+	light.Brightness = 2.0
+	light.Range = 14
+	light.Parent = base
+
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(Constants.Colors.JumpPad, Color3.fromRGB(255, 255, 255))
+	emitter.LightEmission = 1
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Lifetime = NumberRange.new(0.45, 0.85)
+	emitter.Speed = NumberRange.new(8, 16)
+	emitter.Rate = 18
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.SpreadAngle = Vector2.new(8, 8)
+	emitter.Parent = base
+
+	CollectionService:AddTag(base, Constants.Tags.JUMP_PAD)
+	return base
+end
+
+local function createHazardBar(
+	movingList: { MovingEntry },
+	name: string,
+	basePos: Vector3,
+	size: Vector3,
+	offset: Vector3,
+	speed: number,
+	phase: number,
+	parent: Instance
+): Part
+	local bar = makePart({
+		Name = name,
+		Size = size,
+		Position = basePos,
+		Color = Constants.Colors.Hazard,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CanTouch = true,
+		CanQuery = false,
+		Parent = parent,
+	})
+
+	local outline = Instance.new("SelectionBox")
+	outline.Adornee = bar
+	outline.Color3 = Constants.Colors.HazardCore
+	outline.LineThickness = 0.04
+	outline.Transparency = 0.15
+	outline.Parent = bar
+
+	local light = Instance.new("PointLight")
+	light.Color = Constants.Colors.Hazard
+	light.Brightness = 1.6
+	light.Range = 11
+	light.Parent = bar
+
+	CollectionService:AddTag(bar, Constants.Tags.HAZARD)
+
+	table.insert(movingList, {
+		part = bar,
+		basePos = basePos,
+		offset = offset,
+		speed = speed,
+		phase = phase,
+		isPlatform = false,
+		lastPos = basePos,
+	})
+
+	return bar
+end
+
+local function createPhaseGate(centerTopPos: Vector3, spanWidth: number, height: number, kind: "cyan" | "magenta", parent: Instance): ()
+	local color = if kind == "cyan" then Constants.Colors.Cyan else Constants.Colors.Magenta
+	local half = spanWidth * 0.5
+	for _, side in { -1, 1 } do
+		makePart({
+			Name = "PhaseGatePillar",
+			Size = Vector3.new(0.65, height, 0.65),
+			Position = Vector3.new(centerTopPos.X + side * half, centerTopPos.Y + height * 0.5, centerTopPos.Z),
+			Color = color,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			Parent = parent,
+		})
+	end
+	makePart({
+		Name = "PhaseGateTop",
+		Size = Vector3.new(spanWidth + 0.65, 0.65, 0.65),
+		Position = Vector3.new(centerTopPos.X, centerTopPos.Y + height, centerTopPos.Z),
+		Color = color,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CanTouch = false,
+		CanQuery = false,
+		Parent = parent,
+	})
+end
+
+local function createCheckpoint(
+	checkpoints: { [number]: CheckpointInfo },
+	stageNum: number,
+	subtitle: string,
+	centerTopPos: Vector3,
+	parent: Instance
+): Cursor
+	local padW = 16
+	local padD = 14
+	local pad = createPlatform(string.format("Checkpoint_%02d", stageNum), centerTopPos, Vector3.new(padW, PLATFORM_THICKNESS, padD), "neutral", parent)
+	pad:SetAttribute("Stage", stageNum)
+
+	-- Subtle indicator trim strip along the top pad perimeter
+	local indicator = makePart({
+		Name = "CheckpointIndicator",
+		Size = Vector3.new(padW - 1.2, 0.16, padD - 1.2),
+		Position = Vector3.new(centerTopPos.X, centerTopPos.Y + 0.04, centerTopPos.Z),
+		Color = Constants.Colors.CheckpointIdle,
+		Material = Enum.Material.Neon,
+		Transparency = 0.55,
+		CanCollide = false,
+		CanTouch = false,
+		CanQuery = false,
+		Parent = pad,
+	})
+	indicator:SetAttribute("IsCheckpointGlow", true)
+
+	-- Archway gantry
+	local archHeight = 11.5
+	local halfW = padW * 0.5 - 0.8
+	local accent = if stageNum % 2 == 1 then Constants.Colors.Cyan else Constants.Colors.Magenta
+
+	for _, side in { -1, 1 } do
+		makePart({
+			Name = string.format("CP%02d_Pillar", stageNum),
+			Size = Vector3.new(1.2, archHeight, 1.4),
+			Position = Vector3.new(centerTopPos.X + side * halfW, centerTopPos.Y + archHeight * 0.5, centerTopPos.Z),
+			Color = Constants.Colors.NeutralPillar,
+			Material = Enum.Material.SmoothPlastic,
+			CanCollide = true,
+			Parent = parent,
+		})
+		makePart({
+			Name = string.format("CP%02d_Strip", stageNum),
+			Size = Vector3.new(0.28, archHeight - 0.8, 0.3),
+			Position = Vector3.new(
+				centerTopPos.X + side * (halfW - 0.62),
+				centerTopPos.Y + archHeight * 0.5,
+				centerTopPos.Z
+			),
+			Color = accent,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			Parent = parent,
+		})
+	end
+
+	local crossbar = makePart({
+		Name = string.format("CP%02d_Sign", stageNum),
+		Size = Vector3.new(padW, 3.0, 1.3),
+		Position = Vector3.new(centerTopPos.X, centerTopPos.Y + archHeight + 1.1, centerTopPos.Z),
+		Color = Constants.Colors.NeutralPillar,
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = parent,
+	})
+
+	local title = string.format("STAGE %02d", stageNum)
+	addSurfaceSign(crossbar, Enum.NormalId.Back, title, subtitle, accent)
+	addSurfaceSign(crossbar, Enum.NormalId.Front, title, subtitle, accent)
+
+	local light = Instance.new("PointLight")
+	light.Color = accent
+	light.Brightness = 1.6
+	light.Range = 22
+	light.Parent = crossbar
+
+	local spawnCFrame = CFrame.lookAt(
+		Vector3.new(centerTopPos.X, centerTopPos.Y + 4.5, centerTopPos.Z),
+		Vector3.new(centerTopPos.X, centerTopPos.Y + 4.5, centerTopPos.Z - 20)
+	)
+	pad:SetAttribute("SpawnCFrame", spawnCFrame)
+
+	CollectionService:AddTag(pad, Constants.Tags.CHECKPOINT)
+	checkpoints[stageNum] = {
+		stage = stageNum,
+		part = pad,
+		spawnCFrame = spawnCFrame,
+	}
+
+	return {
+		frontZ = centerTopPos.Z - padD * 0.5,
+		topY = centerTopPos.Y,
+		x = centerTopPos.X,
+	}
+end
+
+local function buildSkylineBackdrop(parent: Instance): ()
+	local backdrop = Instance.new("Folder")
+	backdrop.Name = "CyberSkyline"
+	backdrop.Parent = parent
+
+	-- Distant energy void floor plane far below kill-height for sci-fi depth
+	local floor = makePart({
+		Name = "HorizonAbyss",
+		Size = Vector3.new(1400, 1, 2200),
+		Position = Vector3.new(0, -88, -560),
+		Color = Color3.fromRGB(6, 10, 22),
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		CanTouch = false,
+		CanQuery = false,
+		Parent = backdrop,
+	})
+	floor.Transparency = 0.08
+
+	-- Subtle neon grid guide lines along Z far below course
+	for i = -5, 5 do
+		makePart({
+			Name = "GridLineZ",
+			Size = Vector3.new(0.9, 0.2, 1800),
+			Position = Vector3.new(i * 65, -87.3, -520),
+			Color = if i % 2 == 0 then Constants.Colors.CyanDeep else Constants.Colors.MagentaDeep,
+			Material = Enum.Material.Neon,
+			Transparency = 0.55,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			Parent = backdrop,
+		})
+	end
+
+	-- Distant glowing towers flanking the course on left & right
+	local rng = Random.new(2026)
+	for i = 0, 24 do
+		local z = 40 - i * 48
+		for _, side in { -1, 1 } do
+			local distX = side * rng:NextNumber(85, 190)
+			local w = rng:NextNumber(18, 42)
+			local d = rng:NextNumber(18, 40)
+			local h = rng:NextNumber(90, 240)
+			local baseY = -88
+			local towerColor = Color3.fromRGB(11, 15, 28)
+			local accent = if (i + (if side > 0 then 1 else 0)) % 2 == 0
+				then Constants.Colors.Cyan
+				else Constants.Colors.Magenta
+
+			makePart({
+				Name = "SkyTower",
+				Size = Vector3.new(w, h, d),
+				Position = Vector3.new(distX, baseY + h * 0.5, z),
+				Color = towerColor,
+				Material = Enum.Material.SmoothPlastic,
+				CanCollide = false,
+				CanTouch = false,
+				CanQuery = false,
+				Parent = backdrop,
+			})
+
+			-- Vertical neon edge strip facing the obby
+			makePart({
+				Name = "SkyTowerStrip",
+				Size = Vector3.new(0.9, h * 0.85, 0.9),
+				Position = Vector3.new(distX - side * (w * 0.5 + 0.2), baseY + h * 0.5, z),
+				Color = accent,
+				Material = Enum.Material.Neon,
+				Transparency = 0.3,
+				CanCollide = false,
+				CanTouch = false,
+				CanQuery = false,
+				Parent = backdrop,
+			})
+
+			-- Top beacon cap
+			makePart({
+				Name = "SkyTowerCap",
+				Size = Vector3.new(w + 1, 1.4, d + 1),
+				Position = Vector3.new(distX, baseY + h + 0.5, z),
+				Color = accent,
+				Material = Enum.Material.Neon,
+				Transparency = 0.45,
+				CanCollide = false,
+				CanTouch = false,
+				CanQuery = false,
+				Parent = backdrop,
+			})
+		end
+	end
+end
+
+local function buildLobby(parent: Instance): (CFrame, Cursor)
+	local lobbyFolder = Instance.new("Folder")
+	lobbyFolder.Name = "Lobby"
+	lobbyFolder.Parent = parent
+
+	-- Spacious spawn deck at (0, 0, 0) facing -Z
+	local lobbyW = 32
+	local lobbyD = 26
+	createPlatform("LobbyDeck", Vector3.new(0, 0, 0), Vector3.new(lobbyW, PLATFORM_THICKNESS, lobbyD), "neutral", lobbyFolder)
+
+	-- Roblox SpawnLocation flush inside deck
+	local spawnLoc = Instance.new("SpawnLocation")
+	spawnLoc.Name = "MainSpawn"
+	spawnLoc.Anchored = true
+	spawnLoc.Size = Vector3.new(8, 0.2, 8)
+	spawnLoc.Position = Vector3.new(0, 0.05, 4)
+	spawnLoc.Neutral = true
+	spawnLoc.Duration = 0
+	spawnLoc.Transparency = 1
+	spawnLoc.CanCollide = false
+	spawnLoc.Parent = lobbyFolder
+
+	-- Sleek glowing spawn ring decal substitute (4 thin neon strips forming square pad)
+	for _, offset in {
+		{ Vector3.new(8.2, 0.14, 0.35), Vector3.new(0, 0.06, 0) },
+		{ Vector3.new(8.2, 0.14, 0.35), Vector3.new(0, 0.06, 8) },
+		{ Vector3.new(0.35, 0.14, 8.2), Vector3.new(-4, 0.06, 4) },
+		{ Vector3.new(0.35, 0.14, 8.2), Vector3.new(4, 0.06, 4) },
+	} do
+		makePart({
+			Name = "SpawnGlowFrame",
+			Size = offset[1],
+			Position = offset[2],
+			Color = Constants.Colors.Cyan,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			Parent = lobbyFolder,
+		})
+	end
+
+	-- Dual cyan/magenta accent side walls (low curbs so sightline is wide open)
+	makePart({
+		Name = "LobbyCurbLeft",
+		Size = Vector3.new(1.0, 2.2, lobbyD),
+		Position = Vector3.new(-lobbyW * 0.5 + 0.5, 1.1, 0),
+		Color = Constants.Colors.Cyan,
+		Material = Enum.Material.Neon,
+		Transparency = 0.25,
+		CanCollide = true,
+		Parent = lobbyFolder,
+	})
+	makePart({
+		Name = "LobbyCurbRight",
+		Size = Vector3.new(1.0, 2.2, lobbyD),
+		Position = Vector3.new(lobbyW * 0.5 - 0.5, 1.1, 0),
+		Color = Constants.Colors.Magenta,
+		Material = Enum.Material.Neon,
+		Transparency = 0.25,
+		CanCollide = true,
+		Parent = lobbyFolder,
+	})
+	makePart({
+		Name = "LobbyCurbBack",
+		Size = Vector3.new(lobbyW, 2.2, 1.0),
+		Position = Vector3.new(0, 1.1, lobbyD * 0.5 - 0.5),
+		Color = Constants.Colors.NeutralTrim,
+		Material = Enum.Material.Neon,
+		Transparency = 0.35,
+		CanCollide = true,
+		Parent = lobbyFolder,
+	})
+
+	-- Grand title gantry framing the view directly toward Stage 1
+	local gantryZ = -11.5
+	for _, side in { -1, 1 } do
+		makePart({
+			Name = "LobbyGantryPillar",
+			Size = Vector3.new(1.8, 16, 1.8),
+			Position = Vector3.new(side * 12, 8, gantryZ),
+			Color = Constants.Colors.NeutralPillar,
+			Material = Enum.Material.SmoothPlastic,
+			CanCollide = true,
+			Parent = lobbyFolder,
+		})
+		makePart({
+			Name = "LobbyGantryStrip",
+			Size = Vector3.new(0.4, 15, 0.4),
+			Position = Vector3.new(side * 11.0, 8, gantryZ + 0.7),
+			Color = if side < 0 then Constants.Colors.Cyan else Constants.Colors.Magenta,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CanQuery = false,
+			Parent = lobbyFolder,
+		})
+	end
+	local titleBar = makePart({
+		Name = "LobbyTitleSign",
+		Size = Vector3.new(25.8, 4.6, 1.6),
+		Position = Vector3.new(0, 16.5, gantryZ),
+		Color = Constants.Colors.NeutralPillar,
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = lobbyFolder,
+	})
+	addSurfaceSign(
+		titleBar,
+		Enum.NormalId.Back,
+		"SHIFT // RUN",
+		"PRESS [E] / [Q] / [SHIFT] TO TOGGLE DIMENSION",
+		Constants.Colors.Cyan
+	)
+	addSurfaceSign(titleBar, Enum.NormalId.Front, "SHIFT // RUN", "DIMENSION-SHIFT OBBY", Constants.Colors.Magenta)
+
+	local lobbySpawnCFrame = CFrame.lookAt(Vector3.new(0, 4.5, 4), Vector3.new(0, 4.5, -25))
+	return lobbySpawnCFrame, { frontZ = -lobbyD * 0.5, topY = 0, x = 0 }
+end
+
+function WorldBuilder.buildWorld(): WorldHandle
+	setupLighting()
+
+	-- Remove any previous generated world cleanly
+	local old = Workspace:FindFirstChild("ShiftRunWorld")
+	if old then
+		old:Destroy()
+	end
+	-- Remove Studio default Baseplate if present so floating skybox looks clean
+	local baseplate = Workspace:FindFirstChild("Baseplate")
+	if baseplate and baseplate:IsA("BasePart") then
+		baseplate.Transparency = 1
+		baseplate.CanCollide = false
+		baseplate.CanTouch = false
+		baseplate.CanQuery = false
+	end
+
+	local root = Instance.new("Folder")
+	root.Name = "ShiftRunWorld"
+	root.Parent = Workspace
+
+	local checkpoints: { [number]: CheckpointInfo } = {}
+	local movingList: { MovingEntry } = {}
+	local shardCounter = { value = 0 }
+
+	buildSkylineBackdrop(root)
+
+	local lobbySpawnCFrame, cursor = buildLobby(root)
+
+	-- Short welcome bridge leading into Stage 1 checkpoint
+	local pPos: Vector3
+	pPos, cursor = advanceZ(cursor, 2.0, 0, 12, 8)
+	createPlatform("IntroBridge", pPos, Vector3.new(12, PLATFORM_THICKNESS, 8), "neutral", root)
+	createShard(shardCounter, pPos + Vector3.new(0, 2.8, 0), false, root)
+
+	------------------------------------------------------------------
+	-- STAGE 1: WARMUP (Wide alternating Cyan / Magenta steps)
+	------------------------------------------------------------------
+	local s1 = Instance.new("Folder")
+	s1.Name = "Stage_01_Warmup"
+	s1.Parent = root
+
+	local cp1Pos: Vector3
+	cp1Pos, cursor = advanceZ(cursor, 2.0, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 1, "WARMUP", cp1Pos, s1)
+
+	local s1Pattern: { "neutral" | "cyan" | "magenta" } = { "cyan", "magenta", "cyan", "magenta" }
+	for i, kind in s1Pattern do
+		pPos, cursor = advanceZ(cursor, 4.5, 0, 12, 10)
+		createPlatform("S1_Step_" .. i, pPos, Vector3.new(12, PLATFORM_THICKNESS, 10), kind, s1)
+		if i == 2 or i == 4 then
+			createShard(shardCounter, pPos + Vector3.new(0, 2.9, 0), false, s1)
+		end
+	end
+
+	------------------------------------------------------------------
+	-- STAGE 2: FIRST SWITCH (Gaps requiring mid-air phase toggle)
+	------------------------------------------------------------------
+	local s2 = Instance.new("Folder")
+	s2.Name = "Stage_02_FirstSwitch"
+	s2.Parent = root
+
+	local cp2Pos: Vector3
+	cp2Pos, cursor = advanceZ(cursor, 4.5, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 2, "FIRST SWITCH", cp2Pos, s2)
+
+	local s2Kinds: { "cyan" | "magenta" } = { "cyan", "magenta", "cyan", "magenta", "cyan" }
+	for i, kind in s2Kinds do
+		local gap = if i == 1 then 5.2 else 5.8
+		local dy = if i % 2 == 0 then 1.0 else 0
+		pPos, cursor = advanceZ(cursor, gap, dy, 9.5, 9)
+		createPlatform("S2_Pad_" .. i, pPos, Vector3.new(9.5, PLATFORM_THICKNESS, 9), kind, s2)
+		if i == 1 or i == 3 or i == 5 then
+			createShard(shardCounter, pPos + Vector3.new(0, 3.0, 0), false, s2)
+		end
+	end
+
+	------------------------------------------------------------------
+	-- STAGE 3: SPLIT PATH (Cyan-heavy easy vs Magenta-heavy bonus)
+	------------------------------------------------------------------
+	local s3 = Instance.new("Folder")
+	s3.Name = "Stage_03_SplitPath"
+	s3.Parent = root
+
+	local cp3Pos: Vector3
+	cp3Pos, cursor = advanceZ(cursor, 5.2, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 3, "SPLIT PATH", cp3Pos, s3)
+
+	-- Wide splitter deck
+	local splitPos: Vector3
+	splitPos, cursor = advanceZ(cursor, 3.5, 0, 30, 8)
+	createPlatform("S3_Splitter", splitPos, Vector3.new(30, PLATFORM_THICKNESS, 8), "neutral", s3)
+
+	local branchStartZ = cursor.frontZ
+	local branchBaseY = cursor.topY
+
+	-- Left Easy Route (Cyan-heavy, X = -10)
+	local leftCur: Cursor = { frontZ = branchStartZ, topY = branchBaseY, x = -10 }
+	local leftKinds: { "cyan" | "magenta" } = { "cyan", "cyan", "magenta", "cyan", "cyan" }
+	for i, kind in leftKinds do
+		local lPos: Vector3
+		lPos, leftCur = advanceZ(leftCur, 4.8, 0, 9.5, 8.5, -10)
+		createPlatform("S3_Easy_" .. i, lPos, Vector3.new(9.5, PLATFORM_THICKNESS, 8.5), kind, s3)
+		if i == 2 or i == 4 then
+			createShard(shardCounter, lPos + Vector3.new(0, 2.9, 0), false, s3)
+		end
+	end
+
+	-- Right Tricky Route (Magenta-heavy, narrower, +Bonus Shards, X = +10)
+	local rightCur: Cursor = { frontZ = branchStartZ, topY = branchBaseY, x = 10 }
+	local rightKinds: { "cyan" | "magenta" } = { "magenta", "cyan", "magenta", "cyan", "magenta" }
+	for i, kind in rightKinds do
+		local rPos: Vector3
+		rPos, rightCur = advanceZ(rightCur, 5.2, if i % 2 == 0 then 0.5 else -0.5, 6.8, 8.1, 10)
+		createPlatform("S3_Bonus_" .. i, rPos, Vector3.new(6.8, PLATFORM_THICKNESS, 8.1), kind, s3)
+		if i == 1 or i == 3 or i == 5 then
+			createShard(shardCounter, rPos + Vector3.new(0, 3.2, 0), true, s3)
+		end
+	end
+
+	-- Wide merger deck (aligns with exact end of both branches)
+	cursor = { frontZ = math.min(leftCur.frontZ, rightCur.frontZ), topY = branchBaseY, x = 0 }
+	local mergePos: Vector3
+	mergePos, cursor = advanceZ(cursor, 4.5, 0, 30, 8, 0)
+	createPlatform("S3_Merger", mergePos, Vector3.new(30, PLATFORM_THICKNESS, 8), "neutral", s3)
+
+	------------------------------------------------------------------
+	-- STAGE 4: JUMP BOOST (Glowing lime Jump Pads + elevated phase decks)
+	------------------------------------------------------------------
+	local s4 = Instance.new("Folder")
+	s4.Name = "Stage_04_JumpBoost"
+	s4.Parent = root
+
+	local cp4Pos: Vector3
+	cp4Pos, cursor = advanceZ(cursor, 3.5, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 4, "JUMP BOOST", cp4Pos, s4)
+
+	-- First Jump Pad launch onto elevated Cyan deck
+	pPos, cursor = advanceZ(cursor, 3.5, 0, 10, 10)
+	createPlatform("S4_Launch1", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "neutral", s4)
+	createJumpPad("S4_Pad1", pPos, 7, 7, s4)
+
+	pPos, cursor = advanceZ(cursor, 6.5, 10.5, 13, 12)
+	createPlatform("S4_Land1", pPos, Vector3.new(13, PLATFORM_THICKNESS, 12), "cyan", s4)
+	createShard(shardCounter, pPos + Vector3.new(0, 3.0, 0), false, s4)
+
+	pPos, cursor = advanceZ(cursor, 5.2, 0, 11, 10)
+	createPlatform("S4_Mid", pPos, Vector3.new(11, PLATFORM_THICKNESS, 10), "magenta", s4)
+
+	-- Second Jump Pad launch onto elevated Neutral -> Cyan bridge
+	pPos, cursor = advanceZ(cursor, 4.5, 0, 10, 10)
+	createPlatform("S4_Launch2", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "neutral", s4)
+	createJumpPad("S4_Pad2", pPos, 7, 7, s4)
+
+	pPos, cursor = advanceZ(cursor, 6.5, 11.0, 13, 12)
+	createPlatform("S4_Land2", pPos, Vector3.new(13, PLATFORM_THICKNESS, 12), "magenta", s4)
+	createShard(shardCounter, pPos + Vector3.new(0, 3.0, 0), false, s4)
+
+	------------------------------------------------------------------
+	-- STAGE 5: LASER SWEEP (Moving horizontal & vertical hazards)
+	------------------------------------------------------------------
+	local s5 = Instance.new("Folder")
+	s5.Name = "Stage_05_LaserSweep"
+	s5.Parent = root
+
+	local cp5Pos: Vector3
+	cp5Pos, cursor = advanceZ(cursor, 4.5, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 5, "LASER SWEEP", cp5Pos, s5)
+
+	-- Deck 1: Neutral deck with sliding horizontal laser bar (jump over!)
+	pPos, cursor = advanceZ(cursor, 4.0, 0, 14, 22)
+	createPlatform("S5_Deck1", pPos, Vector3.new(14, PLATFORM_THICKNESS, 22), "neutral", s5)
+	createHazardBar(movingList, "S5_Laser1", pPos + Vector3.new(0, 1.4, 0), Vector3.new(13.6, 1.0, 1.0), Vector3.new(0, 0, 7.5), 1.9, 0, s5)
+	createShard(shardCounter, pPos + Vector3.new(0, 3.8, -3), false, s5)
+
+	-- Deck 2: Cyan platform with lateral swinging vertical pillar
+	pPos, cursor = advanceZ(cursor, 4.8, 0, 14, 18)
+	createPlatform("S5_Deck2", pPos, Vector3.new(14, PLATFORM_THICKNESS, 18), "cyan", s5)
+	createHazardBar(movingList, "S5_Laser2", pPos + Vector3.new(0, 4.2, 0), Vector3.new(1.5, 7.5, 1.5), Vector3.new(5.5, 0, 0), 2.3, 0.5, s5)
+
+	-- Deck 3: Magenta platform with vertical bobbing barrier
+	pPos, cursor = advanceZ(cursor, 5.2, 0, 14, 18)
+	createPlatform("S5_Deck3", pPos, Vector3.new(14, PLATFORM_THICKNESS, 18), "magenta", s5)
+	createHazardBar(movingList, "S5_Laser3", pPos + Vector3.new(0, 4.5, 0), Vector3.new(13.6, 1.4, 1.2), Vector3.new(0, 3.5, 0), 2.1, 1.4, s5)
+	createShard(shardCounter, pPos + Vector3.new(0, 3.0, -5), false, s5)
+
+	------------------------------------------------------------------
+	-- STAGE 6: MID-AIR RHYTHM (Thin alternating stepping beams)
+	------------------------------------------------------------------
+	local s6 = Instance.new("Folder")
+	s6.Name = "Stage_06_MidAirRhythm"
+	s6.Parent = root
+
+	local cp6Pos: Vector3
+	cp6Pos, cursor = advanceZ(cursor, 4.8, 0, 16, 14)
+	cursor = createCheckpoint(checkpoints, 6, "MID-AIR RHYTHM", cp6Pos, s6)
+
+	local s6Kinds: { "cyan" | "magenta" } = { "cyan", "magenta", "cyan", "magenta", "cyan", "magenta", "cyan" }
+	for i, kind in s6Kinds do
+		local xShift = if i % 2 == 0 then 2.8 else -2.8
+		pPos, cursor = advanceZ(cursor, 5.2, if i <= 4 then 0.6 else 0, 6.4, 6.4, xShift)
+		createPlatform("S6_Beam_" .. i, pPos, Vector3.new(6.4, PLATFORM_THICKNESS, 6.4), kind, s6)
+		if i == 4 then
+			createShard(shardCounter, pPos + Vector3.new(0, 3.2, 0), true, s6)
+		elseif i == 2 or i == 6 then
+			createShard(shardCounter, pPos + Vector3.new(0, 2.9, 0), false, s6)
+		end
+	end
+	cursor.x = 0
+
+	------------------------------------------------------------------
+	-- STAGE 7: MOVING SHUTTLES (Oscillating platforms + phase gates)
+	------------------------------------------------------------------
+	local s7 = Instance.new("Folder")
+	s7.Name = "Stage_07_MovingShuttles"
+	s7.Parent = root
+
+	local cp7Pos: Vector3
+	cp7Pos, cursor = advanceZ(cursor, 4.8, 0, 16, 14, 0)
+	cursor = createCheckpoint(checkpoints, 7, "MOVING SHUTTLES", cp7Pos, s7)
+
+	-- Shuttle 1: Neutral horizontal shuttle
+	pPos, cursor = advanceZ(cursor, 5.0, 0, 10, 10, 0)
+	local sh1 = createPlatform("S7_Shuttle1", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "neutral", s7)
+	CollectionService:AddTag(sh1, Constants.Tags.MOVING_PLATFORM)
+	table.insert(movingList, {
+		part = sh1,
+		basePos = sh1.Position,
+		offset = Vector3.new(9, 0, 0),
+		speed = 1.05,
+		phase = 0,
+		isPlatform = true,
+		lastPos = sh1.Position,
+	})
+
+	-- Static phase gate platform
+	pPos, cursor = advanceZ(cursor, 5.0, 0, 12, 8, 0)
+	createPlatform("S7_GateDeck1", pPos, Vector3.new(12, PLATFORM_THICKNESS, 8), "neutral", s7)
+	createPhaseGate(pPos, 11.5, 9, "cyan", s7)
+	createShard(shardCounter, pPos + Vector3.new(0, 2.9, 0), false, s7)
+
+	-- Shuttle 2: Cyan vertical lift shuttle
+	pPos, cursor = advanceZ(cursor, 5.2, 2.0, 10, 10, 0)
+	local sh2 = createPlatform("S7_Shuttle2", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "cyan", s7)
+	CollectionService:AddTag(sh2, Constants.Tags.MOVING_PLATFORM)
+	table.insert(movingList, {
+		part = sh2,
+		basePos = sh2.Position,
+		offset = Vector3.new(0, 4.0, 0),
+		speed = 1.15,
+		phase = 0.7,
+		isPlatform = true,
+		lastPos = sh2.Position,
+	})
+
+	-- Static phase gate platform (Magenta cue)
+	pPos, cursor = advanceZ(cursor, 5.2, 2.5, 12, 8, 0)
+	createPlatform("S7_GateDeck2", pPos, Vector3.new(12, PLATFORM_THICKNESS, 8), "neutral", s7)
+	createPhaseGate(pPos, 11.5, 9, "magenta", s7)
+
+	-- Shuttle 3: Magenta lateral shuttle
+	pPos, cursor = advanceZ(cursor, 5.2, 0, 10, 10, 0)
+	local sh3 = createPlatform("S7_Shuttle3", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "magenta", s7)
+	CollectionService:AddTag(sh3, Constants.Tags.MOVING_PLATFORM)
+	table.insert(movingList, {
+		part = sh3,
+		basePos = sh3.Position,
+		offset = Vector3.new(-8.5, 0, 0),
+		speed = 1.15,
+		phase = 1.5,
+		isPlatform = true,
+		lastPos = sh3.Position,
+	})
+	createShard(shardCounter, pPos + Vector3.new(0, 3.0, 0), false, s7)
+
+	------------------------------------------------------------------
+	-- STAGE 8: ASCENT (Zigzag upward climb alternating Cyan / Magenta)
+	------------------------------------------------------------------
+	local s8 = Instance.new("Folder")
+	s8.Name = "Stage_08_Ascent"
+	s8.Parent = root
+
+	local cp8Pos: Vector3
+	cp8Pos, cursor = advanceZ(cursor, 5.0, 0, 16, 14, 0)
+	cursor = createCheckpoint(checkpoints, 8, "ASCENT", cp8Pos, s8)
+
+	-- Build crisp, wide-enough zigzag climb with verified <= 4.6 edge gap & +2.2 ΔY
+	local ascentOffsets = {
+		{ dx = -12.0, dz = 0, kind = "cyan" :: "cyan" | "magenta", shard = false },
+		{ dx = -12.0, dz = 0, kind = "magenta" :: "cyan" | "magenta", shard = true },
+		{ dx = 0, dz = -12.5, kind = "cyan" :: "cyan" | "magenta", shard = false },
+		{ dx = 12.0, dz = 0, kind = "magenta" :: "cyan" | "magenta", shard = false },
+		{ dx = 12.0, dz = 0, kind = "cyan" :: "cyan" | "magenta", shard = true },
+		{ dx = 12.0, dz = 0, kind = "magenta" :: "cyan" | "magenta", shard = false },
+		{ dx = 0, dz = -12.5, kind = "cyan" :: "cyan" | "magenta", shard = false },
+		{ dx = -12.0, dz = 0, kind = "magenta" :: "cyan" | "magenta", shard = false },
+	}
+
+	local curX = 0
+	local curY = cursor.topY
+	local curCenterZ = cursor.frontZ - 4.0 -- entry ledge right ahead of CP8
+
+	local entryLedge = Vector3.new(curX, curY, curCenterZ)
+	createPlatform("S8_Entry", entryLedge, Vector3.new(10, PLATFORM_THICKNESS, 8), "neutral", s8)
+
+	for i, step in ascentOffsets do
+		curX += step.dx
+		curCenterZ += step.dz
+		curY += 2.2
+		local ledgePos = Vector3.new(curX, curY, curCenterZ)
+		createPlatform("S8_Ledge_" .. i, ledgePos, Vector3.new(8.2, PLATFORM_THICKNESS, 8.2), step.kind, s8)
+		if step.shard then
+			createShard(shardCounter, ledgePos + Vector3.new(0, 3.0, 0), false, s8)
+		end
+	end
+
+	cursor = { frontZ = curCenterZ - 4.1, topY = curY, x = 0 }
+
+	------------------------------------------------------------------
+	-- STAGE 9: GAUNTLET (Jump pads, lasers, and rapid phase switches)
+	------------------------------------------------------------------
+	local s9 = Instance.new("Folder")
+	s9.Name = "Stage_09_Gauntlet"
+	s9.Parent = root
+
+	local cp9Pos: Vector3
+	cp9Pos, cursor = advanceZ(cursor, 4.5, 0, 16, 14, 0)
+	cursor = createCheckpoint(checkpoints, 9, "GAUNTLET", cp9Pos, s9)
+
+	-- Jump pad into elevated Cyan platform
+	pPos, cursor = advanceZ(cursor, 3.5, 0, 10, 10)
+	createPlatform("S9_Launch1", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "neutral", s9)
+	createJumpPad("S9_Pad1", pPos, 7, 7, s9)
+
+	pPos, cursor = advanceZ(cursor, 6.2, 10.0, 12, 12)
+	createPlatform("S9_Deck1", pPos, Vector3.new(12, PLATFORM_THICKNESS, 12), "cyan", s9)
+
+	-- Rapid phase steps with sweeping laser across neutral center bridge
+	pPos, cursor = advanceZ(cursor, 5.2, 0, 7.2, 7.2)
+	createPlatform("S9_Step1", pPos, Vector3.new(7.2, PLATFORM_THICKNESS, 7.2), "magenta", s9)
+	createShard(shardCounter, pPos + Vector3.new(0, 2.9, 0), false, s9)
+
+	pPos, cursor = advanceZ(cursor, 5.2, 0, 7.2, 7.2)
+	createPlatform("S9_Step2", pPos, Vector3.new(7.2, PLATFORM_THICKNESS, 7.2), "cyan", s9)
+
+	pPos, cursor = advanceZ(cursor, 4.5, 0, 14, 18)
+	createPlatform("S9_LaserDeck", pPos, Vector3.new(14, PLATFORM_THICKNESS, 18), "neutral", s9)
+	createHazardBar(movingList, "S9_LaserA", pPos + Vector3.new(0, 1.4, 3), Vector3.new(13.6, 1.0, 1.0), Vector3.new(0, 0, 5.5), 2.4, 0, s9)
+	createHazardBar(movingList, "S9_LaserB", pPos + Vector3.new(0, 4.0, -3), Vector3.new(1.5, 7.0, 1.5), Vector3.new(5.5, 0, 0), 2.6, 1.1, s9)
+
+	-- Final gauntlet boost
+	pPos, cursor = advanceZ(cursor, 4.5, 0, 10, 10)
+	createPlatform("S9_Launch2", pPos, Vector3.new(10, PLATFORM_THICKNESS, 10), "magenta", s9)
+	createJumpPad("S9_Pad2", pPos, 7, 7, s9)
+
+	pPos, cursor = advanceZ(cursor, 6.2, 10.5, 12, 12)
+	createPlatform("S9_Deck2", pPos, Vector3.new(12, PLATFORM_THICKNESS, 12), "cyan", s9)
+	createShard(shardCounter, pPos + Vector3.new(0, 3.2, 0), true, s9)
+
+	------------------------------------------------------------------
+	-- STAGE 10: FINAL SPRINT (Grand neon bridge + Finish Portal)
+	------------------------------------------------------------------
+	local s10 = Instance.new("Folder")
+	s10.Name = "Stage_10_FinalSprint"
+	s10.Parent = root
+
+	local cp10Pos: Vector3
+	cp10Pos, cursor = advanceZ(cursor, 4.5, 0, 16, 14, 0)
+	cursor = createCheckpoint(checkpoints, 10, "FINAL SPRINT", cp10Pos, s10)
+
+	local sprintKinds: { "cyan" | "magenta" | "neutral" } = { "cyan", "magenta", "neutral", "cyan", "magenta" }
+	for i, kind in sprintKinds do
+		local depth = if kind == "neutral" then 18 else 14
+		pPos, cursor = advanceZ(cursor, 4.2, 0, 14, depth, 0)
+		createPlatform("S10_Bridge_" .. i, pPos, Vector3.new(14, PLATFORM_THICKNESS, depth), kind, s10)
+
+		if i == 1 then
+			createHazardBar(movingList, "S10_Laser1", pPos + Vector3.new(0, 1.4, 0), Vector3.new(13.6, 1.0, 1.0), Vector3.new(0, 0, 5.5), 2.5, 0, s10)
+		elseif i == 2 then
+			createHazardBar(movingList, "S10_Laser2", pPos + Vector3.new(0, 4.0, 0), Vector3.new(1.6, 7.0, 1.6), Vector3.new(5.5, 0, 0), 2.7, 0.8, s10)
+		elseif i == 3 then
+			createHazardBar(movingList, "S10_Laser3A", pPos + Vector3.new(0, 1.4, 3), Vector3.new(13.6, 1.0, 1.0), Vector3.new(0, 0, 5.2), 2.6, 0, s10)
+			createHazardBar(movingList, "S10_Laser3B", pPos + Vector3.new(0, 1.4, -3), Vector3.new(13.6, 1.0, 1.0), Vector3.new(0, 0, -5.2), 2.6, math.pi, s10)
+			createShard(shardCounter, pPos + Vector3.new(0, 3.8, 0), false, s10)
+		elseif i == 4 then
+			createHazardBar(movingList, "S10_Laser4", pPos + Vector3.new(0, 4.4, 0), Vector3.new(13.6, 1.3, 1.2), Vector3.new(0, 3.4, 0), 2.5, 0.4, s10)
+		elseif i == 5 then
+			createJumpPad("S10_FinalPad", pPos + Vector3.new(0, 0, -3), 8, 7, s10)
+		end
+	end
+
+	-- Grand Finish Plaza
+	local plazaPos: Vector3
+	plazaPos, cursor = advanceZ(cursor, 6.2, 10.5, 30, 28, 0)
+	createPlatform("FinishPlaza", plazaPos, Vector3.new(30, PLATFORM_THICKNESS, 28), "neutral", s10)
+
+	-- Twin victory neon beacons
+	for _, side in { -1, 1 } do
+		local beacon = makePart({
+			Name = "FinishBeacon",
+			Size = Vector3.new(1.8, 22, 1.8),
+			Position = Vector3.new(side * 12.5, plazaPos.Y + 11, plazaPos.Z - 4),
+			Color = if side < 0 then Constants.Colors.Cyan else Constants.Colors.Magenta,
+			Material = Enum.Material.Neon,
+			CanCollide = true,
+			Parent = s10,
+		})
+		local bLight = Instance.new("PointLight")
+		bLight.Color = beacon.Color
+		bLight.Brightness = 2.0
+		bLight.Range = 28
+		bLight.Parent = beacon
+	end
+
+	-- Monumental Finish Portal
+	local portalCenter = Vector3.new(0, plazaPos.Y + 9.5, plazaPos.Z - 4)
+	local portalTrigger = makePart({
+		Name = "FinishPortal",
+		Size = Vector3.new(12, 14, 2.2),
+		Position = portalCenter,
+		Color = Constants.Colors.FinishGold,
+		Material = Enum.Material.Glass,
+		Transparency = 0.55,
+		CanCollide = false,
+		CanTouch = true,
+		CanQuery = false,
+		Parent = s10,
+	})
+	CollectionService:AddTag(portalTrigger, Constants.Tags.FINISH_PORTAL)
+
+	local portalSign = makePart({
+		Name = "FinishSign",
+		Size = Vector3.new(20, 3.6, 1.4),
+		Position = Vector3.new(0, plazaPos.Y + 19.5, plazaPos.Z - 4),
+		Color = Constants.Colors.NeutralPillar,
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = s10,
+	})
+	addSurfaceSign(portalSign, Enum.NormalId.Back, "FINISH PORTAL", "SHIFT // RUN COMPLETE", Constants.Colors.FinishGold)
+	addSurfaceSign(portalSign, Enum.NormalId.Front, "FINISH PORTAL", "+150 SHARD BONUS", Constants.Colors.FinishGold)
+
+	-- Concentric glowing portal rings (rotated smoothly on client!)
+	local ringSpecs = {
+		{ size = Vector3.new(16, 16, 0.7), color = Constants.Colors.Cyan, axis = "Z", speed = 0.9 },
+		{ size = Vector3.new(14, 14, 0.65), color = Constants.Colors.Magenta, axis = "Z", speed = -1.25 },
+		{ size = Vector3.new(12, 12, 0.6), color = Constants.Colors.FinishGold, axis = "Z", speed = 1.6 },
+	}
+	for i, spec in ringSpecs do
+		local ring = makePart({
+			Name = "PortalRing_" .. i,
+			Size = spec.size,
+			Position = portalCenter,
+			Color = spec.color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.85,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			Parent = s10,
+		})
+		local sel = Instance.new("SelectionBox")
+		sel.Adornee = ring
+		sel.Color3 = spec.color
+		sel.LineThickness = 0.14
+		sel.Transparency = 0
+		sel.Parent = ring
+
+		ring:SetAttribute("SpinSpeed", spec.speed)
+		CollectionService:AddTag(ring, Constants.Tags.PORTAL_RING)
+	end
+
+	local portalLight = Instance.new("PointLight")
+	portalLight.Color = Constants.Colors.FinishGold
+	portalLight.Brightness = 3.0
+	portalLight.Range = 36
+	portalLight.Parent = portalTrigger
+
+	local celebrateEmitter = Instance.new("ParticleEmitter")
+	celebrateEmitter.Name = "FinishBurst"
+	celebrateEmitter.Color = Constants.makeColorSequence({
+		Constants.Colors.Cyan,
+		Constants.Colors.FinishGold,
+		Constants.Colors.Magenta,
+	})
+	celebrateEmitter.LightEmission = 1
+	celebrateEmitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.8),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	celebrateEmitter.Speed = NumberRange.new(18, 42)
+	celebrateEmitter.Lifetime = NumberRange.new(0.8, 1.5)
+	celebrateEmitter.SpreadAngle = Vector2.new(180, 180)
+	celebrateEmitter.Rate = 0
+	celebrateEmitter.Parent = portalTrigger
+
+	-- Ambient idle sparkles
+	local idleEmitter = Instance.new("ParticleEmitter")
+	idleEmitter.Color = Constants.makeColorSequence({
+		Constants.Colors.Cyan,
+		Constants.Colors.FinishGold,
+		Constants.Colors.Magenta,
+	})
+	idleEmitter.LightEmission = 1
+	idleEmitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	idleEmitter.Speed = NumberRange.new(3, 8)
+	idleEmitter.Lifetime = NumberRange.new(1.0, 2.0)
+	idleEmitter.SpreadAngle = Vector2.new(180, 180)
+	idleEmitter.Rate = 22
+	idleEmitter.Parent = portalTrigger
+
+	-- Server-side moving hazards & shuttle platforms loop
+	local startTime = os.clock()
+	local heartbeatConn = RunService.Heartbeat:Connect(function(dt: number)
+		if dt <= 0 then
+			return
+		end
+		local elapsed = os.clock() - startTime
+		for _, entry in movingList do
+			if entry.part.Parent then
+				local angle = elapsed * entry.speed + entry.phase
+				local newPos = entry.basePos + entry.offset * math.sin(angle)
+				if entry.isPlatform then
+					-- Exact analytical derivative prevents framerate-dependent velocity jitter
+					local vel = entry.offset * (math.cos(angle) * entry.speed)
+					entry.part.AssemblyLinearVelocity = vel
+					entry.part.Position = newPos
+					entry.lastPos = newPos
+				else
+					entry.part.Position = newPos
+				end
+			end
+		end
+	end)
+
+	return {
+		rootFolder = root,
+		lobbySpawnCFrame = lobbySpawnCFrame,
+		checkpoints = checkpoints,
+		finishPortalPart = portalTrigger,
+		celebrateFinish = function()
+			if celebrateEmitter.Parent then
+				celebrateEmitter:Emit(80)
+			end
+		end,
+		stopAnimations = function()
+			if heartbeatConn.Connected then
+				heartbeatConn:Disconnect()
+			end
+		end,
+	}
+end
+
+return WorldBuilder
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000012">
+        <Properties>
+          <string name="Name">GameService</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Net = require(Shared.Net)
+local Types = require(Shared.Types)
+
+local DataService = require(script.Parent.DataService)
+local WorldBuilder = require(script.Parent.WorldBuilder)
+
+local GameService = {}
+
+type PlayerRuntime = {
+	player: Player,
+	currentStage: number,
+	spawnCFrame: CFrame,
+	runStartTime: number,
+	runActive: boolean,
+	finishedRun: boolean,
+	currentPhase: Types.PhaseType,
+	collectedShards: { [string]: number },
+	lastHazardTime: number,
+	lastPhaseReportTime: number,
+	lastResetTime: number,
+	lastJumpPadTime: number,
+	connections: { RBXScriptConnection },
+	characterConnections: { RBXScriptConnection },
+	stageVal: IntValue?,
+	shardsVal: IntValue?,
+	bestVal: StringValue?,
+}
+
+local worldHandle: WorldBuilder.WorldHandle? = nil
+local runtimes: { [number]: PlayerRuntime } = {}
+local activeTouchConnections: { RBXScriptConnection } = {}
+local heartbeatConn: RBXScriptConnection? = nil
+
+-- Cached remotes
+local evPhaseChanged: RemoteEvent
+local evStateUpdated: RemoteEvent
+local evNotification: RemoteEvent
+local evRunCompleted: RemoteEvent
+local evShardCollected: RemoteEvent
+local evShardRespawned: RemoteEvent
+local evCheckpointReached: RemoteEvent
+local evPlayerHazardHit: RemoteEvent
+local evJumpPadUsed: RemoteEvent
+local evRequestReset: RemoteEvent
+local evRunTimerStarted: RemoteEvent
+
+local fnGetInitialState: RemoteFunction
+local fnPurchaseItem: RemoteFunction
+local fnEquipTrail: RemoteFunction
+
+local function getAliveCharacter(player: Player): (Model?, Humanoid?, BasePart?)
+	local character = player.Character
+	if not character then
+		return nil, nil, nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 then
+		return nil, nil, nil
+	end
+	if not root or not root:IsA("BasePart") then
+		return nil, nil, nil
+	end
+	return character, humanoid, root
+end
+
+local function clearConnections(list: { RBXScriptConnection }): ()
+	for _, conn in list do
+		if conn.Connected then
+			conn:Disconnect()
+		end
+	end
+	table.clear(list)
+end
+
+local function getElapsedTime(rt: PlayerRuntime): number
+	if rt.finishedRun then
+		return rt.runStartTime -- stores frozen final elapsed time while finished
+	end
+	if not rt.runActive then
+		return 0
+	end
+	return math.max(0, os.clock() - rt.runStartTime)
+end
+
+local function buildStateSnapshot(rt: PlayerRuntime): Types.PlayerStateSnapshot
+	local data = DataService.getData(rt.player)
+	return {
+		Shards = if data then data.Shards else 0,
+		CurrentStage = rt.currentStage,
+		BestTime = if data then data.BestTime else nil,
+		RunActive = rt.runActive,
+		ElapsedTime = getElapsedTime(rt),
+		FinishedRun = rt.finishedRun,
+		OwnedTrails = DataService.cloneOwnedTrails(rt.player),
+		EquippedTrail = if data then data.EquippedTrail else Constants.DEFAULT_TRAIL_ID,
+		OwnsDoubleJump = if data then data.OwnsDoubleJump else false,
+		Completions = if data then data.Completions else 0,
+	}
+end
+
+local function syncLeaderstats(rt: PlayerRuntime): ()
+	local data = DataService.getData(rt.player)
+	if rt.stageVal then
+		rt.stageVal.Value = rt.currentStage
+	end
+	if rt.shardsVal and data then
+		rt.shardsVal.Value = data.Shards
+	end
+	if rt.bestVal then
+		if data and data.BestTime then
+			rt.bestVal.Value = Constants.formatTime(data.BestTime)
+		else
+			rt.bestVal.Value = "--:--.--"
+		end
+	end
+end
+
+local function pushState(rt: PlayerRuntime): ()
+	syncLeaderstats(rt)
+	if rt.player.Parent == Players then
+		evStateUpdated:FireClient(rt.player, buildStateSnapshot(rt))
+	end
+end
+
+local function sendToast(player: Player, text: string, kind: Types.ToastKind): ()
+	if player.Parent == Players then
+		evNotification:FireClient(player, {
+			text = text,
+			kind = kind,
+		} :: Types.ToastPayload)
+	end
+end
+
+local function applyTrailToCharacter(player: Player, trailId: string): ()
+	local character, _, root = getAliveCharacter(player)
+	if not character or not root then
+		return
+	end
+
+	local trailConfig = Constants.findTrail(trailId) or Constants.findTrail(Constants.DEFAULT_TRAIL_ID)
+	if not trailConfig then
+		return
+	end
+
+	-- Remove existing managed trail attachments cleanly
+	local oldTrail = root:FindFirstChild("ShiftRunTrail")
+	if oldTrail then
+		oldTrail:Destroy()
+	end
+	local oldA0 = root:FindFirstChild("ShiftRunTrailA0")
+	if oldA0 then
+		oldA0:Destroy()
+	end
+	local oldA1 = root:FindFirstChild("ShiftRunTrailA1")
+	if oldA1 then
+		oldA1:Destroy()
+	end
+
+	local a0 = Instance.new("Attachment")
+	a0.Name = "ShiftRunTrailA0"
+	a0.Position = Vector3.new(0, 1.05, 0.25)
+	a0.Parent = root
+
+	local a1 = Instance.new("Attachment")
+	a1.Name = "ShiftRunTrailA1"
+	a1.Position = Vector3.new(0, -1.05, 0.25)
+	a1.Parent = root
+
+	local trail = Instance.new("Trail")
+	trail.Name = "ShiftRunTrail"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Color = Constants.makeColorSequence(trailConfig.colors)
+	trail.Lifetime = trailConfig.lifetime
+	trail.LightEmission = trailConfig.lightEmission
+	trail.FaceCamera = true
+	trail.MinLength = 0.08
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.08),
+		NumberSequenceKeypoint.new(0.65, 0.42),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.9),
+		NumberSequenceKeypoint.new(1, 0.1),
+	})
+	trail.Parent = root
+end
+
+local function applyPhaseAura(player: Player, phase: Types.PhaseType): ()
+	local character, _, root = getAliveCharacter(player)
+	if not character or not root then
+		return
+	end
+	local color = if phase == Constants.Phases.CYAN then Constants.Colors.Cyan else Constants.Colors.Magenta
+
+	local existingLight = root:FindFirstChild("ShiftRunPhaseLight")
+	local pointLight: PointLight
+	if existingLight and existingLight:IsA("PointLight") then
+		pointLight = existingLight
+	else
+		local newLight = Instance.new("PointLight")
+		newLight.Name = "ShiftRunPhaseLight"
+		newLight.Range = 9
+		newLight.Brightness = 0.9
+		newLight.Parent = root
+		pointLight = newLight
+	end
+	pointLight.Color = color
+
+	local existingHighlight = character:FindFirstChild("ShiftRunPhaseOutline")
+	local highlight: Highlight
+	if existingHighlight and existingHighlight:IsA("Highlight") then
+		highlight = existingHighlight
+	else
+		local newHighlight = Instance.new("Highlight")
+		newHighlight.Name = "ShiftRunPhaseOutline"
+		newHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		newHighlight.FillTransparency = 0.92
+		newHighlight.OutlineTransparency = 0.35
+		newHighlight.Parent = character
+		highlight = newHighlight
+	end
+	highlight.FillColor = color
+	highlight.OutlineColor = color
+end
+
+local function teleportToCFrame(player: Player, targetCFrame: CFrame): ()
+	local character, humanoid, root = getAliveCharacter(player)
+	if not character or not humanoid or not root then
+		return
+	end
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+	humanoid.Sit = false
+	character:PivotTo(targetCFrame)
+end
+
+local function respawnAtCheckpoint(rt: PlayerRuntime, flashHazard: boolean): ()
+	teleportToCFrame(rt.player, rt.spawnCFrame)
+	if flashHazard then
+		evPlayerHazardHit:FireClient(rt.player)
+	end
+end
+
+local function resetRunToLobby(rt: PlayerRuntime): ()
+	if not worldHandle then
+		return
+	end
+	rt.currentStage = 1
+	rt.spawnCFrame = worldHandle.lobbySpawnCFrame
+	rt.runActive = false
+	rt.runStartTime = 0
+	rt.finishedRun = false
+	table.clear(rt.collectedShards)
+	evShardRespawned:FireClient(rt.player, "ALL")
+	teleportToCFrame(rt.player, worldHandle.lobbySpawnCFrame)
+	evCheckpointReached:FireClient(rt.player, 0)
+	pushState(rt)
+	sendToast(rt.player, "Speedrun reset! Cross the gantry to start the timer.", "info")
+end
+
+local function startRunTimerIfNeeded(rt: PlayerRuntime): ()
+	if not rt.runActive and not rt.finishedRun then
+		rt.runActive = true
+		rt.runStartTime = os.clock()
+		evRunTimerStarted:FireClient(rt.player, 0)
+		pushState(rt)
+	end
+end
+
+local function playerFromHitPart(hit: BasePart): (Player?, PlayerRuntime?)
+	local model = hit.Parent
+	if not model or not model:IsA("Model") then
+		return nil, nil
+	end
+	local player = Players:GetPlayerFromCharacter(model)
+	if not player then
+		return nil, nil
+	end
+	local rt = runtimes[player.UserId]
+	if not rt then
+		return nil, nil
+	end
+	return player, rt
+end
+
+local function handleCheckpointTouch(cpPart: BasePart, hit: BasePart): ()
+	local player, rt = playerFromHitPart(hit)
+	if not player or not rt then
+		return
+	end
+	local _, _, root = getAliveCharacter(player)
+	if not root then
+		return
+	end
+	local stageAttr = cpPart:GetAttribute("Stage")
+	if typeof(stageAttr) ~= "number" then
+		return
+	end
+	local stageNum = math.floor(stageAttr)
+
+	-- Distance check prevents spoofed or out-of-range triggers
+	if (root.Position - cpPart.Position).Magnitude > 28 then
+		return
+	end
+
+	local spawnAttr = cpPart:GetAttribute("SpawnCFrame")
+	if typeof(spawnAttr) ~= "CFrame" then
+		return
+	end
+
+	if stageNum == 1 then
+		startRunTimerIfNeeded(rt)
+		if rt.currentStage == 1 then
+			rt.spawnCFrame = spawnAttr
+			evCheckpointReached:FireClient(player, 1)
+		end
+		return
+	end
+
+	-- Strict sequential anti-skip validation
+	if stageNum == rt.currentStage + 1 then
+		startRunTimerIfNeeded(rt)
+		rt.currentStage = stageNum
+		rt.spawnCFrame = spawnAttr
+		evCheckpointReached:FireClient(player, stageNum)
+		pushState(rt)
+		sendToast(player, string.format("STAGE %02d REACHED", stageNum), "success")
+	end
+end
+
+local function handleHazardTouch(hazardPart: BasePart, hit: BasePart): ()
+	local player, rt = playerFromHitPart(hit)
+	if not player or not rt then
+		return
+	end
+	local _, _, root = getAliveCharacter(player)
+	if not root then
+		return
+	end
+	if (root.Position - hazardPart.Position).Magnitude > 26 then
+		return
+	end
+
+	local now = os.clock()
+	if now - rt.lastHazardTime < Constants.HAZARD_DEBOUNCE then
+		return
+	end
+	rt.lastHazardTime = now
+	respawnAtCheckpoint(rt, true)
+end
+
+local function handleShardTouch(shardPart: BasePart, hit: BasePart): ()
+	local player, rt = playerFromHitPart(hit)
+	if not player or not rt then
+		return
+	end
+	local _, _, root = getAliveCharacter(player)
+	if not root then
+		return
+	end
+
+	local shardId = shardPart:GetAttribute("ShardId")
+	local shardValue = shardPart:GetAttribute("Value")
+	local isBonus = shardPart:GetAttribute("IsBonus") == true
+	if typeof(shardId) ~= "string" or typeof(shardValue) ~= "number" then
+		return
+	end
+
+	-- Authoritative distance check
+	if (root.Position - shardPart.Position).Magnitude > 18 then
+		return
+	end
+
+	local now = os.clock()
+	local expiry = rt.collectedShards[shardId]
+	if expiry and now < expiry then
+		return
+	end
+
+	rt.collectedShards[shardId] = now + Constants.SHARD_RESPAWN_SECONDS
+	local amount = math.max(1, math.floor(shardValue))
+	DataService.addShards(player, amount)
+
+	evShardCollected:FireClient(player, {
+		shardId = shardId,
+		amount = amount,
+		isBonus = isBonus,
+		position = shardPart.Position,
+	} :: Types.ShardCollectedPayload)
+	pushState(rt)
+
+	-- Schedule individual shard respawn for this player
+	task.delay(Constants.SHARD_RESPAWN_SECONDS, function()
+		local activeRt = runtimes[player.UserId]
+		if not activeRt then
+			return
+		end
+		if activeRt.collectedShards[shardId] and os.clock() >= activeRt.collectedShards[shardId] then
+			activeRt.collectedShards[shardId] = nil
+			if player.Parent == Players then
+				evShardRespawned:FireClient(player, shardId)
+			end
+		end
+	end)
+end
+
+local function handleFinishPortalTouch(portalPart: BasePart, hit: BasePart): ()
+	local player, rt = playerFromHitPart(hit)
+	if not player or not rt or not worldHandle then
+		return
+	end
+	local _, _, root = getAliveCharacter(player)
+	if not root then
+		return
+	end
+	if rt.finishedRun then
+		return
+	end
+	-- Server-authoritative check: must have reached Stage 10!
+	if rt.currentStage < Constants.TOTAL_STAGES then
+		return
+	end
+	if (root.Position - portalPart.Position).Magnitude > 26 then
+		return
+	end
+
+	local finishTime = if rt.runActive then math.max(0.01, os.clock() - rt.runStartTime) else 0.01
+	rt.finishedRun = true
+	rt.runActive = false
+	rt.runStartTime = finishTime
+
+	local isNewBest = DataService.recordCompletion(player, finishTime)
+	DataService.addShards(player, Constants.FINISH_BONUS_SHARDS)
+
+	-- Refresh personal shards for next run
+	table.clear(rt.collectedShards)
+	evShardRespawned:FireClient(player, "ALL")
+
+	local data = DataService.getData(player)
+	local bestTime = if data and data.BestTime then data.BestTime else finishTime
+	local completions = if data then data.Completions else 1
+
+	worldHandle.celebrateFinish()
+
+	evRunCompleted:FireClient(player, {
+		finishTime = finishTime,
+		bestTime = bestTime,
+		isNewBest = isNewBest,
+		bonusShards = Constants.FINISH_BONUS_SHARDS,
+		completions = completions,
+	} :: Types.RunCompletePayload)
+
+	pushState(rt)
+
+	if isNewBest then
+		sendToast(player, string.format("NEW BEST TIME! %s (+%d Shards)", Constants.formatTime(finishTime), Constants.FINISH_BONUS_SHARDS), "gold")
+	else
+		sendToast(player, string.format("RUN COMPLETE! +%d Shards", Constants.FINISH_BONUS_SHARDS), "gold")
+	end
+
+	-- Async save on completion milestone
+	task.spawn(function()
+		DataService.savePlayer(player, false)
+	end)
+end
+
+local function handleJumpPadTouch(padPart: BasePart, hit: BasePart): ()
+	local player, rt = playerFromHitPart(hit)
+	if not player or not rt then
+		return
+	end
+	local now = os.clock()
+	if now - rt.lastJumpPadTime < Constants.JUMP_PAD_COOLDOWN then
+		return
+	end
+	local powerAttr = padPart:GetAttribute("Power")
+	local power = if typeof(powerAttr) == "number" then powerAttr else Constants.JUMP_PAD_POWER
+	rt.lastJumpPadTime = now
+	evJumpPadUsed:FireClient(player, power)
+end
+
+local function bindWorldInteractions(): ()
+	clearConnections(activeTouchConnections)
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.CHECKPOINT) do
+		if inst:IsA("BasePart") then
+			table.insert(
+				activeTouchConnections,
+				inst.Touched:Connect(function(hit: BasePart)
+					handleCheckpointTouch(inst, hit)
+				end)
+			)
+		end
+	end
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.HAZARD) do
+		if inst:IsA("BasePart") then
+			table.insert(
+				activeTouchConnections,
+				inst.Touched:Connect(function(hit: BasePart)
+					handleHazardTouch(inst, hit)
+				end)
+			)
+		end
+	end
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.SHARD) do
+		if inst:IsA("BasePart") then
+			table.insert(
+				activeTouchConnections,
+				inst.Touched:Connect(function(hit: BasePart)
+					handleShardTouch(inst, hit)
+				end)
+			)
+		end
+	end
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.FINISH_PORTAL) do
+		if inst:IsA("BasePart") then
+			table.insert(
+				activeTouchConnections,
+				inst.Touched:Connect(function(hit: BasePart)
+					handleFinishPortalTouch(inst, hit)
+				end)
+			)
+		end
+	end
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.JUMP_PAD) do
+		if inst:IsA("BasePart") then
+			table.insert(
+				activeTouchConnections,
+				inst.Touched:Connect(function(hit: BasePart)
+					handleJumpPadTouch(inst, hit)
+				end)
+			)
+		end
+	end
+end
+
+local function setupCharacter(rt: PlayerRuntime, character: Model): ()
+	clearConnections(rt.characterConnections)
+
+	local humanoid = character:WaitForChild("Humanoid", 5)
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	if not humanoid or not humanoid:IsA("Humanoid") or not root or not root:IsA("BasePart") then
+		return
+	end
+	if rt.player.Character ~= character then
+		return
+	end
+
+	-- Enforce deterministic jump/walk physics on every spawn
+	humanoid.UseJumpPower = false
+	humanoid.JumpHeight = Constants.DEFAULT_JUMP_HEIGHT
+	humanoid.WalkSpeed = Constants.DEFAULT_WALK_SPEED
+
+	-- Move player directly to active checkpoint / lobby spawn
+	task.defer(function()
+		if rt.player.Character == character and humanoid.Health > 0 then
+			teleportToCFrame(rt.player, rt.spawnCFrame)
+			local data = DataService.getData(rt.player)
+			applyTrailToCharacter(rt.player, if data then data.EquippedTrail else Constants.DEFAULT_TRAIL_ID)
+			applyPhaseAura(rt.player, rt.currentPhase)
+		end
+	end)
+
+	table.insert(
+		rt.characterConnections,
+		humanoid.Died:Connect(function()
+			-- Quick zero-frustration auto respawn to checkpoint
+			task.delay(0.8, function()
+				if rt.player.Parent == Players and rt.player.Character == character then
+					rt.player:LoadCharacter()
+				end
+			end)
+		end)
+	)
+end
+
+local function createLeaderstats(rt: PlayerRuntime): ()
+	local existing = rt.player:FindFirstChild("leaderstats")
+	if existing then
+		existing:Destroy()
+	end
+
+	local folder = Instance.new("Folder")
+	folder.Name = "leaderstats"
+	folder.Parent = rt.player
+
+	local stageVal = Instance.new("IntValue")
+	stageVal.Name = "Stage"
+	stageVal.Value = rt.currentStage
+	stageVal.Parent = folder
+
+	local shardsVal = Instance.new("IntValue")
+	shardsVal.Name = "Shards"
+	shardsVal.Value = 0
+	shardsVal.Parent = folder
+
+	local bestVal = Instance.new("StringValue")
+	bestVal.Name = "Best"
+	bestVal.Value = "--:--.--"
+	bestVal.Parent = folder
+
+	rt.stageVal = stageVal
+	rt.shardsVal = shardsVal
+	rt.bestVal = bestVal
+end
+
+local function onPlayerAdded(player: Player): ()
+	if not worldHandle then
+		return
+	end
+
+	local rt: PlayerRuntime = {
+		player = player,
+		currentStage = 1,
+		spawnCFrame = worldHandle.lobbySpawnCFrame,
+		runStartTime = 0,
+		runActive = false,
+		finishedRun = false,
+		currentPhase = Constants.Phases.CYAN,
+		collectedShards = {},
+		lastHazardTime = 0,
+		lastPhaseReportTime = 0,
+		lastResetTime = 0,
+		lastJumpPadTime = 0,
+		connections = {},
+		characterConnections = {},
+		stageVal = nil,
+		shardsVal = nil,
+		bestVal = nil,
+	}
+	runtimes[player.UserId] = rt
+	createLeaderstats(rt)
+
+	-- Bind character lifecycle immediately so we never miss initial spawn
+	table.insert(
+		rt.connections,
+		player.CharacterAdded:Connect(function(character: Model)
+			setupCharacter(rt, character)
+		end)
+	)
+	table.insert(
+		rt.connections,
+		player.CharacterRemoving:Connect(function()
+			clearConnections(rt.characterConnections)
+		end)
+	)
+
+	-- Load persistent data safely (yields with fallback)
+	local data = DataService.loadPlayer(player)
+	if player.Parent ~= Players or runtimes[player.UserId] ~= rt then
+		return
+	end
+
+	syncLeaderstats(rt)
+	pushState(rt)
+
+	-- Apply equipped trail if character already spawned while loading
+	if player.Character then
+		setupCharacter(rt, player.Character)
+		applyTrailToCharacter(player, data.EquippedTrail)
+		applyPhaseAura(player, rt.currentPhase)
+	end
+end
+
+local function onPlayerRemoving(player: Player): ()
+	local rt = runtimes[player.UserId]
+	if rt then
+		clearConnections(rt.characterConnections)
+		clearConnections(rt.connections)
+		runtimes[player.UserId] = nil
+	end
+	DataService.releasePlayer(player)
+end
+
+function GameService.init(world: WorldBuilder.WorldHandle): ()
+	worldHandle = world
+
+	evPhaseChanged = Net.getEvent("PhaseChanged")
+	evStateUpdated = Net.getEvent("StateUpdated")
+	evNotification = Net.getEvent("Notification")
+	evRunCompleted = Net.getEvent("RunCompleted")
+	evShardCollected = Net.getEvent("ShardCollected")
+	evShardRespawned = Net.getEvent("ShardRespawned")
+	evCheckpointReached = Net.getEvent("CheckpointReached")
+	evPlayerHazardHit = Net.getEvent("PlayerHazardHit")
+	evJumpPadUsed = Net.getEvent("JumpPadUsed")
+	evRequestReset = Net.getEvent("RequestReset")
+	evRunTimerStarted = Net.getEvent("RunTimerStarted")
+
+	fnGetInitialState = Net.getFunction("GetInitialState")
+	fnPurchaseItem = Net.getFunction("PurchaseItem")
+	fnEquipTrail = Net.getFunction("EquipTrail")
+
+	bindWorldInteractions()
+
+	-- Phase aura sync (client already toggled locally for zero latency)
+	evPhaseChanged.OnServerEvent:Connect(function(player: Player, phase: any)
+		local rt = runtimes[player.UserId]
+		if not rt then
+			return
+		end
+		if phase ~= Constants.Phases.CYAN and phase ~= Constants.Phases.MAGENTA then
+			return
+		end
+		local now = os.clock()
+		if now - rt.lastPhaseReportTime < 0.05 then
+			return
+		end
+		rt.lastPhaseReportTime = now
+		rt.currentPhase = phase
+		applyPhaseAura(player, phase)
+	end)
+
+	-- Reset / Speedrun request
+	evRequestReset.OnServerEvent:Connect(function(player: Player, mode: any)
+		local rt = runtimes[player.UserId]
+		if not rt then
+			return
+		end
+		local now = os.clock()
+		if now - rt.lastResetTime < Constants.RESET_COOLDOWN then
+			return
+		end
+		rt.lastResetTime = now
+
+		if mode == "speedrun" then
+			resetRunToLobby(rt)
+		else
+			respawnAtCheckpoint(rt, false)
+		end
+	end)
+
+	-- Initial snapshot pull (avoids race conditions on client startup)
+	fnGetInitialState.OnServerInvoke = function(player: Player): Types.PlayerStateSnapshot
+		local rt = runtimes[player.UserId]
+		if not rt then
+			-- Wait briefly if PlayerAdded is still initializing
+			local deadline = os.clock() + 5
+			while not runtimes[player.UserId] and os.clock() < deadline do
+				task.wait(0.05)
+			end
+			rt = runtimes[player.UserId]
+		end
+		if not rt then
+			return {
+				Shards = 0,
+				CurrentStage = 1,
+				BestTime = nil,
+				RunActive = false,
+				ElapsedTime = 0,
+				FinishedRun = false,
+				OwnedTrails = { Constants.DEFAULT_TRAIL_ID },
+				EquippedTrail = Constants.DEFAULT_TRAIL_ID,
+				OwnsDoubleJump = false,
+				Completions = 0,
+			}
+		end
+		return buildStateSnapshot(rt)
+	end
+
+	-- Authoritative Shop purchase
+	fnPurchaseItem.OnServerInvoke = function(player: Player, category: any, itemId: any): Types.ShopActionResult
+		local rt = runtimes[player.UserId]
+		if not rt then
+			return { ok = false, message = "Player state not ready.", state = nil }
+		end
+		if typeof(category) ~= "string" or typeof(itemId) ~= "string" then
+			return { ok = false, message = "Invalid purchase request.", state = buildStateSnapshot(rt) }
+		end
+
+		if category == "trail" then
+			local trail = Constants.findTrail(itemId)
+			if not trail then
+				return { ok = false, message = "Unknown trail item.", state = buildStateSnapshot(rt) }
+			end
+			if DataService.ownsTrail(player, itemId) then
+				return { ok = false, message = "Already owned.", state = buildStateSnapshot(rt) }
+			end
+			if not DataService.spendShards(player, trail.cost) then
+				return { ok = false, message = "Not enough Shards!", state = buildStateSnapshot(rt) }
+			end
+			DataService.unlockTrail(player, itemId)
+			DataService.setEquippedTrail(player, itemId)
+			applyTrailToCharacter(player, itemId)
+			pushState(rt)
+			sendToast(player, string.format("Unlocked & equipped %s!", trail.name), "gold")
+			return { ok = true, message = "Purchased " .. trail.name, state = buildStateSnapshot(rt) }
+		elseif category == "upgrade" then
+			local upgrade = Constants.findUpgrade(itemId)
+			if not upgrade or itemId ~= "double_jump" then
+				return { ok = false, message = "Unknown upgrade.", state = buildStateSnapshot(rt) }
+			end
+			local data = DataService.getData(player)
+			if data and data.OwnsDoubleJump then
+				return { ok = false, message = "Already owned.", state = buildStateSnapshot(rt) }
+			end
+			if not DataService.spendShards(player, upgrade.cost) then
+				return { ok = false, message = "Not enough Shards!", state = buildStateSnapshot(rt) }
+			end
+			DataService.unlockDoubleJump(player)
+			pushState(rt)
+			sendToast(player, "Double Jump unlocked! Press Jump mid-air.", "gold")
+			return { ok = true, message = "Unlocked Double Jump!", state = buildStateSnapshot(rt) }
+		end
+
+		return { ok = false, message = "Unknown category.", state = buildStateSnapshot(rt) }
+	end
+
+	-- Authoritative Trail equip
+	fnEquipTrail.OnServerInvoke = function(player: Player, trailId: any): Types.ShopActionResult
+		local rt = runtimes[player.UserId]
+		if not rt then
+			return { ok = false, message = "Player state not ready.", state = nil }
+		end
+		if typeof(trailId) ~= "string" then
+			return { ok = false, message = "Invalid trail ID.", state = buildStateSnapshot(rt) }
+		end
+		local trail = Constants.findTrail(trailId)
+		if not trail then
+			return { ok = false, message = "Trail not found.", state = buildStateSnapshot(rt) }
+		end
+		if not DataService.setEquippedTrail(player, trailId) then
+			return { ok = false, message = "You don't own this trail yet.", state = buildStateSnapshot(rt) }
+		end
+		applyTrailToCharacter(player, trailId)
+		pushState(rt)
+		sendToast(player, string.format("Equipped %s", trail.name), "info")
+		return { ok = true, message = "Equipped " .. trail.name, state = buildStateSnapshot(rt) }
+	end
+
+	-- Single Heartbeat watcher for kill-height & automatic run timer start
+	heartbeatConn = RunService.Heartbeat:Connect(function()
+		for _, rt in runtimes do
+			local _, _, root = getAliveCharacter(rt.player)
+			if root then
+				if root.Position.Y < Constants.KILL_HEIGHT then
+					respawnAtCheckpoint(rt, true)
+				elseif not rt.runActive and not rt.finishedRun and root.Position.Z < Constants.RUN_START_Z_THRESHOLD then
+					startRunTimerIfNeeded(rt)
+				end
+			end
+		end
+	end)
+
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+end
+
+function GameService.shutdown(): ()
+	if heartbeatConn and heartbeatConn.Connected then
+		heartbeatConn:Disconnect()
+		heartbeatConn = nil
+	end
+	clearConnections(activeTouchConnections)
+	for _, rt in runtimes do
+		clearConnections(rt.characterConnections)
+		clearConnections(rt.connections)
+	end
+	table.clear(runtimes)
+end
+
+return GameService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX000013">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <bool name="CharacterUseJumpPower">false</bool>
+      <float name="CharacterJumpHeight">7.2</float>
+      <float name="CharacterWalkSpeed">16</float>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX000014">
+      <Properties><string name="Name">StarterPlayerScripts</string></Properties>
+      <Item class="LocalScript" referent="RBX000015">
+        <Properties>
+          <string name="Name">Client</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Ensure Shared modules are replicated before starting controllers
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+
+local PhaseController = require(script.PhaseController)
+local MovementController = require(script.MovementController)
+local UIController = require(script.UIController)
+
+-- Boot client controllers in deterministic order
+PhaseController.init()
+MovementController.init()
+UIController.init()
+
+print(string.format("[%s] Client initialized successfully.", Constants.GAME_NAME))
+]]></ProtectedString>
+        </Properties>
+        <Item class="ModuleScript" referent="RBX000016">
+          <Properties>
+            <string name="Name">PhaseController</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Net = require(Shared.Net)
+local Types = require(Shared.Types)
+
+local PhaseController = {}
+
+local currentPhase: Types.PhaseType = Constants.Phases.CYAN
+local lastToggleTime = 0
+local baseFov = 70
+local activeFovTween: Tween? = nil
+
+local evPhaseChanged: RemoteEvent
+local listeners: { (Types.PhaseType) -> () } = {}
+local inputConn: RBXScriptConnection? = nil
+local cyanAddedConn: RBXScriptConnection? = nil
+local magentaAddedConn: RBXScriptConnection? = nil
+
+local function applyVisualToPart(part: Instance, isSolid: boolean): ()
+	if not part:IsA("BasePart") then
+		return
+	end
+	part.CanCollide = isSolid
+	part.Transparency = if isSolid
+		then Constants.PlatformVisuals.SOLID_TRANSPARENCY
+		else Constants.PlatformVisuals.GHOST_TRANSPARENCY
+
+	local outline = part:FindFirstChild("PhaseOutline")
+	if outline and outline:IsA("SelectionBox") then
+		outline.Transparency = if isSolid
+			then Constants.PlatformVisuals.OUTLINE_SOLID_TRANSPARENCY
+			else Constants.PlatformVisuals.OUTLINE_GHOST_TRANSPARENCY
+		outline.LineThickness = if isSolid
+			then Constants.PlatformVisuals.OUTLINE_SOLID_THICKNESS
+			else Constants.PlatformVisuals.OUTLINE_GHOST_THICKNESS
+		outline.SurfaceTransparency = if isSolid
+			then Constants.PlatformVisuals.OUTLINE_SOLID_SURFACE
+			else Constants.PlatformVisuals.OUTLINE_GHOST_SURFACE
+	end
+end
+
+local function applyPhaseToWorld(phase: Types.PhaseType): ()
+	local cyanSolid = (phase == Constants.Phases.CYAN)
+	local magentaSolid = (phase == Constants.Phases.MAGENTA)
+
+	for _, inst in CollectionService:GetTagged(Constants.Tags.PHASE_CYAN) do
+		applyVisualToPart(inst, cyanSolid)
+	end
+	for _, inst in CollectionService:GetTagged(Constants.Tags.PHASE_MAGENTA) do
+		applyVisualToPart(inst, magentaSolid)
+	end
+end
+
+local function playFovPulse(): ()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	if activeFovTween then
+		activeFovTween:Cancel()
+		activeFovTween = nil
+	end
+
+	camera.FieldOfView = baseFov + 4.5
+	local tween = TweenService:Create(
+		camera,
+		TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ FieldOfView = baseFov }
+	)
+	activeFovTween = tween
+	tween:Play()
+end
+
+function PhaseController.getPhase(): Types.PhaseType
+	return currentPhase
+end
+
+function PhaseController.onPhaseChanged(callback: (Types.PhaseType) -> ()): ()
+	table.insert(listeners, callback)
+end
+
+function PhaseController.setPhase(newPhase: Types.PhaseType, silent: boolean?): ()
+	if newPhase ~= Constants.Phases.CYAN and newPhase ~= Constants.Phases.MAGENTA then
+		return
+	end
+	currentPhase = newPhase
+	applyPhaseToWorld(currentPhase)
+
+	if not silent then
+		playFovPulse()
+		evPhaseChanged:FireServer(currentPhase)
+	end
+
+	for _, cb in listeners do
+		cb(currentPhase)
+	end
+end
+
+function PhaseController.togglePhase(): boolean
+	local now = os.clock()
+	if now - lastToggleTime < Constants.PHASE_COOLDOWN then
+		return false
+	end
+	lastToggleTime = now
+
+	local nextPhase: Types.PhaseType = if currentPhase == Constants.Phases.CYAN
+		then Constants.Phases.MAGENTA
+		else Constants.Phases.CYAN
+
+	PhaseController.setPhase(nextPhase, false)
+	return true
+end
+
+function PhaseController.resetToCyan(): ()
+	PhaseController.setPhase(Constants.Phases.CYAN, false)
+end
+
+function PhaseController.init(): ()
+	evPhaseChanged = Net.getEvent("PhaseChanged")
+
+	local camera = Workspace.CurrentCamera
+	if camera then
+		baseFov = camera.FieldOfView
+	end
+
+	-- Apply initial CYAN phase immediately
+	applyPhaseToWorld(currentPhase)
+
+	-- Ensure any streamed/dynamically added phase platforms match current phase
+	cyanAddedConn = CollectionService:GetInstanceAddedSignal(Constants.Tags.PHASE_CYAN):Connect(function(inst)
+		applyVisualToPart(inst, currentPhase == Constants.Phases.CYAN)
+	end)
+	magentaAddedConn = CollectionService:GetInstanceAddedSignal(Constants.Tags.PHASE_MAGENTA):Connect(function(inst)
+		applyVisualToPart(inst, currentPhase == Constants.Phases.MAGENTA)
+	end)
+
+	-- Keyboard bindings: E, Q, LeftShift, RightShift
+	inputConn = UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+		if gameProcessed then
+			return
+		end
+		local key = input.KeyCode
+		if
+			key == Enum.KeyCode.E
+			or key == Enum.KeyCode.Q
+			or key == Enum.KeyCode.LeftShift
+			or key == Enum.KeyCode.RightShift
+		then
+			PhaseController.togglePhase()
+		end
+	end)
+end
+
+function PhaseController.destroy(): ()
+	if inputConn and inputConn.Connected then
+		inputConn:Disconnect()
+	end
+	if cyanAddedConn and cyanAddedConn.Connected then
+		cyanAddedConn:Disconnect()
+	end
+	if magentaAddedConn and magentaAddedConn.Connected then
+		magentaAddedConn:Disconnect()
+	end
+	if activeFovTween then
+		activeFovTween:Cancel()
+	end
+	table.clear(listeners)
+end
+
+return PhaseController
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX000017">
+          <Properties>
+            <string name="Name">MovementController</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Net = require(Shared.Net)
+
+local PhaseController = require(script.Parent.PhaseController)
+
+local MovementController = {}
+
+local localPlayer = Players.LocalPlayer
+local evRequestReset: RemoteEvent
+local evJumpPadUsed: RemoteEvent
+
+local ownsDoubleJump = false
+local hasAirJump = false
+local isAirborne = false
+local airborneSince = 0
+local lastJumpPadLaunch = 0
+local lastResetKey = 0
+
+local charConnections: { RBXScriptConnection } = {}
+local globalConnections: { RBXScriptConnection } = {}
+local jumpPadConnections: { [Instance]: RBXScriptConnection } = {}
+local doubleJumpListeners: { (boolean) -> () } = {}
+
+local function clearCharConnections(): ()
+	for _, conn in charConnections do
+		if conn.Connected then
+			conn:Disconnect()
+		end
+	end
+	table.clear(charConnections)
+end
+
+local function spawnShockRing(position: Vector3, color: Color3, startSize: number, endSize: number): ()
+	local ring = Instance.new("Part")
+	ring.Name = "ShiftRunShockRing"
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Transparency = 0.25
+	ring.Size = Vector3.new(0.18, startSize, startSize)
+	ring.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = Workspace
+
+	local tween = TweenService:Create(
+		ring,
+		TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{
+			Size = Vector3.new(0.08, endSize, endSize),
+			Transparency = 1,
+		}
+	)
+	tween:Play()
+	task.delay(0.32, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+	end)
+end
+
+local function getAliveRootAndHumanoid(): (BasePart?, Humanoid?)
+	local character = localPlayer.Character
+	if not character then
+		return nil, nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then
+		return nil, nil
+	end
+	return root, humanoid
+end
+
+local function fireJumpPadLaunch(power: number): ()
+	local now = os.clock()
+	if now - lastJumpPadLaunch < Constants.JUMP_PAD_COOLDOWN then
+		return
+	end
+	local root, humanoid = getAliveRootAndHumanoid()
+	if not root or not humanoid then
+		return
+	end
+	lastJumpPadLaunch = now
+
+	local vel = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = Vector3.new(vel.X, power, vel.Z)
+	humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	isAirborne = true
+	airborneSince = now
+	if ownsDoubleJump then
+		hasAirJump = true
+	end
+
+	spawnShockRing(root.Position - Vector3.new(0, 2.5, 0), Constants.Colors.JumpPad, 2.5, 9.5)
+end
+
+local function bindJumpPad(inst: Instance): ()
+	if not inst:IsA("BasePart") or jumpPadConnections[inst] then
+		return
+	end
+	jumpPadConnections[inst] = inst.Touched:Connect(function(hit: BasePart)
+		local character = localPlayer.Character
+		if not character or hit.Parent ~= character then
+			return
+		end
+		local powerAttr = inst:GetAttribute("Power")
+		local power = if typeof(powerAttr) == "number" then powerAttr else Constants.JUMP_PAD_POWER
+		fireJumpPadLaunch(power)
+	end)
+end
+
+local function unbindJumpPad(inst: Instance): ()
+	local conn = jumpPadConnections[inst]
+	if conn then
+		if conn.Connected then
+			conn:Disconnect()
+		end
+		jumpPadConnections[inst] = nil
+	end
+end
+
+local function bindCharacter(character: Model): ()
+	clearCharConnections()
+
+	local humanoid = character:WaitForChild("Humanoid", 5)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+
+	isAirborne = false
+	hasAirJump = ownsDoubleJump
+
+	table.insert(
+		charConnections,
+		humanoid.StateChanged:Connect(function(_oldState: Enum.HumanoidStateType, newState: Enum.HumanoidStateType)
+			if
+				newState == Enum.HumanoidStateType.Landed
+				or newState == Enum.HumanoidStateType.Running
+				or newState == Enum.HumanoidStateType.RunningNoPhysics
+				or newState == Enum.HumanoidStateType.Climbing
+				or newState == Enum.HumanoidStateType.Swimming
+			then
+				isAirborne = false
+				hasAirJump = ownsDoubleJump
+			elseif newState == Enum.HumanoidStateType.Freefall or newState == Enum.HumanoidStateType.Jumping then
+				if not isAirborne then
+					isAirborne = true
+					airborneSince = os.clock()
+				end
+			end
+		end)
+	)
+
+	table.insert(
+		charConnections,
+		humanoid.Died:Connect(function()
+			isAirborne = false
+			hasAirJump = false
+		end)
+	)
+end
+
+function MovementController.setOwnsDoubleJump(owned: boolean): ()
+	ownsDoubleJump = owned
+	if owned and not isAirborne then
+		hasAirJump = true
+	end
+	for _, cb in doubleJumpListeners do
+		cb(owned)
+	end
+end
+
+function MovementController.onDoubleJumpChanged(callback: (boolean) -> ()): ()
+	table.insert(doubleJumpListeners, callback)
+end
+
+function MovementController.tryDoubleJump(): boolean
+	if not ownsDoubleJump or not hasAirJump or not isAirborne then
+		return false
+	end
+	if os.clock() - airborneSince < 0.12 then
+		return false
+	end
+	local root, humanoid = getAliveRootAndHumanoid()
+	if not root or not humanoid then
+		return false
+	end
+
+	hasAirJump = false
+	local vel = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = Vector3.new(vel.X, Constants.DOUBLE_JUMP_POWER, vel.Z)
+	humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+
+	local ringColor = if PhaseController.getPhase() == Constants.Phases.CYAN
+		then Constants.Colors.Cyan
+		else Constants.Colors.Magenta
+	spawnShockRing(root.Position - Vector3.new(0, 2.2, 0), ringColor, 1.8, 7.2)
+	return true
+end
+
+function MovementController.requestReset(mode: "checkpoint" | "speedrun"): ()
+	local now = os.clock()
+	if now - lastResetKey < Constants.RESET_COOLDOWN then
+		return
+	end
+	lastResetKey = now
+	if mode == "speedrun" then
+		PhaseController.resetToCyan()
+	end
+	evRequestReset:FireServer(mode)
+end
+
+function MovementController.init(): ()
+	evRequestReset = Net.getEvent("RequestReset")
+	evJumpPadUsed = Net.getEvent("JumpPadUsed")
+
+	-- Bind existing and future JumpPads
+	for _, inst in CollectionService:GetTagged(Constants.Tags.JUMP_PAD) do
+		bindJumpPad(inst)
+	end
+	table.insert(globalConnections, CollectionService:GetInstanceAddedSignal(Constants.Tags.JUMP_PAD):Connect(bindJumpPad))
+	table.insert(
+		globalConnections,
+		CollectionService:GetInstanceRemovedSignal(Constants.Tags.JUMP_PAD):Connect(unbindJumpPad)
+	)
+
+	-- Backup server confirmation
+	table.insert(
+		globalConnections,
+		evJumpPadUsed.OnClientEvent:Connect(function(power: any)
+			if typeof(power) == "number" then
+				fireJumpPadLaunch(power)
+			end
+		end)
+	)
+
+	-- Double jump trigger (works for both PC Spacebar and Mobile Jump button)
+	table.insert(
+		globalConnections,
+		UserInputService.JumpRequest:Connect(function()
+			MovementController.tryDoubleJump()
+		end)
+	)
+
+	-- Quick checkpoint reset shortcut (R)
+	table.insert(
+		globalConnections,
+		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+			if gameProcessed then
+				return
+			end
+			if input.KeyCode == Enum.KeyCode.R then
+				MovementController.requestReset("checkpoint")
+			end
+		end)
+	)
+
+	-- Character bindings
+	if localPlayer.Character then
+		bindCharacter(localPlayer.Character)
+	end
+	table.insert(globalConnections, localPlayer.CharacterAdded:Connect(bindCharacter))
+	table.insert(globalConnections, localPlayer.CharacterRemoving:Connect(clearCharConnections))
+end
+
+function MovementController.destroy(): ()
+	clearCharConnections()
+	for _, conn in globalConnections do
+		if conn.Connected then
+			conn:Disconnect()
+		end
+	end
+	table.clear(globalConnections)
+	for inst, conn in jumpPadConnections do
+		if conn.Connected then
+			conn:Disconnect()
+		end
+		jumpPadConnections[inst] = nil
+	end
+	table.clear(doubleJumpListeners)
+end
+
+return MovementController
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX000018">
+          <Properties>
+            <string name="Name">UIController</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Constants = require(Shared.Constants)
+local Net = require(Shared.Net)
+local Types = require(Shared.Types)
+
+local PhaseController = require(script.Parent.PhaseController)
+local MovementController = require(script.Parent.MovementController)
+
+local UIController = {}
+
+local localPlayer = Players.LocalPlayer
+local isTouchDevice = UserInputService.TouchEnabled
+
+local screenGui: ScreenGui
+local uiScale: UIScale
+
+-- State cache
+local currentState: Types.PlayerStateSnapshot = {
+	Shards = 0,
+	CurrentStage = 1,
+	BestTime = nil,
+	RunActive = false,
+	ElapsedTime = 0,
+	FinishedRun = false,
+	OwnedTrails = { Constants.DEFAULT_TRAIL_ID },
+	EquippedTrail = Constants.DEFAULT_TRAIL_ID,
+	OwnsDoubleJump = false,
+	Completions = 0,
+}
+
+local localRunStartClock = 0
+local isMuted = false
+local shopBusy = false
+local hiddenShards: { [string]: boolean } = {}
+local shardPartsById: { [string]: BasePart } = {}
+
+-- Dynamic UI refs
+local lblStage: TextLabel
+local lblTimer: TextLabel
+local lblBest: TextLabel
+local lblShards: TextLabel
+local btnMute: TextButton
+local phaseButton: TextButton
+local phaseButtonStroke: UIStroke
+local phaseButtonTitle: TextLabel
+local phaseButtonHint: TextLabel
+local doubleJumpBtn: TextButton?
+local vignetteStroke: UIStroke
+
+local shopOverlay: Frame
+local shopShardsLabel: TextLabel
+local shopScroll: ScrollingFrame
+
+local completeOverlay: Frame
+local completeTimeLabel: TextLabel
+local completeBestLabel: TextLabel
+local completeNewBestBadge: TextLabel
+local completeBonusLabel: TextLabel
+local completeRunsLabel: TextLabel
+
+local toastContainer: Frame
+
+local activeConnections: { RBXScriptConnection } = {}
+local evStateUpdated: RemoteEvent
+local evNotification: RemoteEvent
+local evRunCompleted: RemoteEvent
+local evShardCollected: RemoteEvent
+local evShardRespawned: RemoteEvent
+local evCheckpointReached: RemoteEvent
+local evPlayerHazardHit: RemoteEvent
+local evRunTimerStarted: RemoteEvent
+
+local fnGetInitialState: RemoteFunction
+local fnPurchaseItem: RemoteFunction
+local fnEquipTrail: RemoteFunction
+
+local function addCorner(parent: GuiObject, radius: number): UICorner
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = parent
+	return c
+end
+
+local function addStroke(parent: GuiObject, color: Color3, thickness: number, transparency: number?): UIStroke
+	local s = Instance.new("UIStroke")
+	s.Color = color
+	s.Thickness = thickness
+	s.Transparency = transparency or 0
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = parent
+	return s
+end
+
+local function ownsTrailLocal(trailId: string): boolean
+	for _, id in currentState.OwnedTrails do
+		if id == trailId then
+			return true
+		end
+	end
+	return false
+end
+
+local function flashVignette(color: Color3, startAlpha: number, duration: number): ()
+	if not vignetteStroke then
+		return
+	end
+	vignetteStroke.Color = color
+	vignetteStroke.Transparency = startAlpha
+	TweenService:Create(
+		vignetteStroke,
+		TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Transparency = 1 }
+	):Play()
+end
+
+local function showToast(text: string, kind: Types.ToastKind): ()
+	local accent = Constants.Colors.Cyan
+	if kind == "success" then
+		accent = Constants.Colors.Success
+	elseif kind == "warn" then
+		accent = Constants.Colors.Warn
+	elseif kind == "error" then
+		accent = Constants.Colors.Error
+	elseif kind == "gold" then
+		accent = Constants.Colors.Shard
+	end
+
+	local toast = Instance.new("Frame")
+	toast.Size = UDim2.new(0, 320, 0, 36)
+	toast.BackgroundColor3 = Constants.Colors.BgPanel
+	toast.BackgroundTransparency = 0.08
+	toast.BorderSizePixel = 0
+	toast.Parent = toastContainer
+	addCorner(toast, 10)
+	local stroke = addStroke(toast, accent, 1.5, 0.1)
+
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, -20, 1, 0)
+	label.Position = UDim2.new(0, 10, 0, 0)
+	label.Font = Enum.Font.GothamBold
+	label.Text = text
+	label.TextColor3 = Constants.Colors.TextPrimary
+	label.TextSize = 14
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Parent = toast
+
+	toast.BackgroundTransparency = 1
+	label.TextTransparency = 1
+	stroke.Transparency = 1
+
+	TweenService:Create(toast, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		BackgroundTransparency = 0.1,
+	}):Play()
+	TweenService:Create(label, TweenInfo.new(0.18), { TextTransparency = 0 }):Play()
+	TweenService:Create(stroke, TweenInfo.new(0.18), { Transparency = 0.05 }):Play()
+
+	task.delay(2.5, function()
+		if not toast.Parent then
+			return
+		end
+		local out = TweenService:Create(toast, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			BackgroundTransparency = 1,
+		})
+		TweenService:Create(label, TweenInfo.new(0.28), { TextTransparency = 1 }):Play()
+		TweenService:Create(stroke, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+		out:Play()
+		out.Completed:Wait()
+		if toast.Parent then
+			toast:Destroy()
+		end
+	end)
+end
+
+local function spawnShardBurst(pos: Vector3, isBonus: boolean): ()
+	local color = if isBonus then Constants.Colors.BonusShard else Constants.Colors.Shard
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.5, 0.5, 0.5)
+	anchor.Position = pos
+	anchor.Parent = Workspace
+
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	emitter.LightEmission = 1
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.55),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Speed = NumberRange.new(10, 22)
+	emitter.Lifetime = NumberRange.new(0.25, 0.55)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Rate = 0
+	emitter.Parent = anchor
+	emitter:Emit(18)
+
+	task.delay(0.7, function()
+		if anchor.Parent then
+			anchor:Destroy()
+		end
+	end)
+end
+
+local function setShardVisualHidden(shardId: string, hidden: boolean): ()
+	hiddenShards[shardId] = if hidden then true else nil
+	local part = shardPartsById[shardId]
+	if not part or not part.Parent then
+		return
+	end
+	part.Transparency = if hidden then 1 else 0
+	local light = part:FindFirstChildOfClass("PointLight")
+	if light then
+		light.Enabled = not hidden
+	end
+end
+
+local function updateActiveCheckpointHighlight(activeStage: number): ()
+	for _, cp in CollectionService:GetTagged(Constants.Tags.CHECKPOINT) do
+		if cp:IsA("BasePart") then
+			local stageAttr = cp:GetAttribute("Stage")
+			local isCurrent = (typeof(stageAttr) == "number" and stageAttr == activeStage)
+			for _, child in cp:GetChildren() do
+				if child:IsA("BasePart") and child:GetAttribute("IsCheckpointGlow") == true then
+					child.Color = if isCurrent
+						then Constants.Colors.CheckpointActive
+						else Constants.Colors.CheckpointIdle
+					child.Transparency = if isCurrent then 0.12 else 0.62
+				end
+			end
+		end
+	end
+end
+
+local function updatePhaseUI(phase: Types.PhaseType): ()
+	local isCyan = (phase == Constants.Phases.CYAN)
+	local accent = if isCyan then Constants.Colors.Cyan else Constants.Colors.Magenta
+	phaseButtonStroke.Color = accent
+	phaseButtonTitle.Text = if isCyan then "CYAN" else "MAGENTA"
+	phaseButtonTitle.TextColor3 = accent
+	phaseButton.BackgroundColor3 = if isCyan then Color3.fromRGB(10, 30, 44) else Color3.fromRGB(40, 12, 36)
+	flashVignette(accent, 0.32, 0.28)
+end
+
+local function updateHUD(): ()
+	lblStage.Text = string.format("STAGE %02d / %02d", currentState.CurrentStage, Constants.TOTAL_STAGES)
+	lblShards.Text = tostring(currentState.Shards)
+	lblBest.Text = "BEST " .. Constants.formatTime(currentState.BestTime)
+	shopShardsLabel.Text = string.format("SHARDS: %d", currentState.Shards)
+	if doubleJumpBtn then
+		doubleJumpBtn.Visible = isTouchDevice and currentState.OwnsDoubleJump
+	end
+end
+
+local function rebuildShopItems(): ()
+	for _, child in shopScroll:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+
+	local order = 0
+
+	local function makeSectionHeader(text: string): ()
+		order += 1
+		local h = Instance.new("TextLabel")
+		h.LayoutOrder = order
+		h.Size = UDim2.new(1, -8, 0, 26)
+		h.BackgroundTransparency = 1
+		h.Font = Enum.Font.GothamBlack
+		h.Text = text
+		h.TextSize = 14
+		h.TextColor3 = Constants.Colors.Cyan
+		h.TextXAlignment = Enum.TextXAlignment.Left
+		h.Parent = shopScroll
+	end
+
+	makeSectionHeader("TRAILS")
+
+	for _, trail in Constants.Shop.Trails do
+		order += 1
+		local owned = ownsTrailLocal(trail.id)
+		local equipped = (currentState.EquippedTrail == trail.id)
+
+		local card = Instance.new("Frame")
+		card.LayoutOrder = order
+		card.Size = UDim2.new(1, -8, 0, 68)
+		card.BackgroundColor3 = Constants.Colors.BgPanelLight
+		card.BorderSizePixel = 0
+		card.Parent = shopScroll
+		addCorner(card, 10)
+		addStroke(
+			card,
+			if equipped then Constants.Colors.Success elseif owned then Constants.Colors.BorderSubtle else Constants.Colors.CyanDeep,
+			if equipped then 1.8 else 1.2,
+			0.15
+		)
+
+		-- Procedural gradient preview swatch (zero external textures!)
+		local swatch = Instance.new("Frame")
+		swatch.Size = UDim2.new(0, 56, 0, 14)
+		swatch.Position = UDim2.new(0, 14, 0, 14)
+		swatch.BackgroundColor3 = Color3.new(1, 1, 1)
+		swatch.BorderSizePixel = 0
+		swatch.Parent = card
+		addCorner(swatch, 7)
+
+		local grad = Instance.new("UIGradient")
+		grad.Color = Constants.makeColorSequence(trail.colors)
+		grad.Parent = swatch
+
+		local title = Instance.new("TextLabel")
+		title.BackgroundTransparency = 1
+		title.Position = UDim2.new(0, 80, 0, 8)
+		title.Size = UDim2.new(1, -210, 0, 24)
+		title.Font = Enum.Font.GothamBold
+		title.Text = trail.name
+		title.TextColor3 = Constants.Colors.TextPrimary
+		title.TextSize = 16
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.Parent = card
+
+		local desc = Instance.new("TextLabel")
+		desc.BackgroundTransparency = 1
+		desc.Position = UDim2.new(0, 14, 0, 36)
+		desc.Size = UDim2.new(1, -155, 0, 22)
+		desc.Font = Enum.Font.Gotham
+		desc.Text = trail.description
+		desc.TextColor3 = Constants.Colors.TextMuted
+		desc.TextSize = 12
+		desc.TextXAlignment = Enum.TextXAlignment.Left
+		desc.TextTruncate = Enum.TextTruncate.AtEnd
+		desc.Parent = card
+
+		local actionBtn = Instance.new("TextButton")
+		actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+		actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
+		actionBtn.Size = UDim2.new(0, 118, 0, 38)
+		actionBtn.Font = Enum.Font.GothamBlack
+		actionBtn.TextSize = 13
+		actionBtn.BorderSizePixel = 0
+		actionBtn.AutoButtonColor = not equipped
+		actionBtn.Parent = card
+		addCorner(actionBtn, 8)
+
+		if equipped then
+			actionBtn.Text = "EQUIPPED"
+			actionBtn.TextColor3 = Constants.Colors.BgDark
+			actionBtn.BackgroundColor3 = Constants.Colors.Success
+		elseif owned then
+			actionBtn.Text = "EQUIP"
+			actionBtn.TextColor3 = Constants.Colors.TextPrimary
+			actionBtn.BackgroundColor3 = Constants.Colors.CyanDeep
+		else
+			local canAfford = currentState.Shards >= trail.cost
+			actionBtn.Text = string.format("%d SHARDS", trail.cost)
+			actionBtn.TextColor3 = if canAfford then Constants.Colors.BgDark else Constants.Colors.TextMuted
+			actionBtn.BackgroundColor3 = if canAfford then Constants.Colors.Shard else Constants.Colors.BgPanel
+		end
+
+		actionBtn.Activated:Connect(function()
+			if shopBusy or equipped then
+				return
+			end
+			shopBusy = true
+			if owned then
+				local ok, res = pcall(function()
+					return fnEquipTrail:InvokeServer(trail.id)
+				end)
+				if ok and typeof(res) == "table" and res.state then
+					currentState = res.state
+					updateHUD()
+					rebuildShopItems()
+				end
+			else
+				local ok, res = pcall(function()
+					return fnPurchaseItem:InvokeServer("trail", trail.id)
+				end)
+				if ok and typeof(res) == "table" then
+					if res.state then
+						currentState = res.state
+					end
+					if not res.ok and typeof(res.message) == "string" then
+						showToast(res.message, "error")
+					end
+					updateHUD()
+					rebuildShopItems()
+				end
+			end
+			shopBusy = false
+		end)
+	end
+
+	makeSectionHeader("UPGRADES")
+
+	for _, upg in Constants.Shop.Upgrades do
+		order += 1
+		local owned = (upg.id == "double_jump" and currentState.OwnsDoubleJump)
+
+		local card = Instance.new("Frame")
+		card.LayoutOrder = order
+		card.Size = UDim2.new(1, -8, 0, 68)
+		card.BackgroundColor3 = Constants.Colors.BgPanelLight
+		card.BorderSizePixel = 0
+		card.Parent = shopScroll
+		addCorner(card, 10)
+		addStroke(card, if owned then Constants.Colors.Success else Constants.Colors.MagentaDeep, 1.4, 0.15)
+
+		local title = Instance.new("TextLabel")
+		title.BackgroundTransparency = 1
+		title.Position = UDim2.new(0, 14, 0, 9)
+		title.Size = UDim2.new(1, -155, 0, 24)
+		title.Font = Enum.Font.GothamBold
+		title.Text = upg.name
+		title.TextColor3 = Constants.Colors.TextPrimary
+		title.TextSize = 16
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.Parent = card
+
+		local desc = Instance.new("TextLabel")
+		desc.BackgroundTransparency = 1
+		desc.Position = UDim2.new(0, 14, 0, 36)
+		desc.Size = UDim2.new(1, -155, 0, 22)
+		desc.Font = Enum.Font.Gotham
+		desc.Text = upg.description
+		desc.TextColor3 = Constants.Colors.TextMuted
+		desc.TextSize = 12
+		desc.TextXAlignment = Enum.TextXAlignment.Left
+		desc.TextTruncate = Enum.TextTruncate.AtEnd
+		desc.Parent = card
+
+		local actionBtn = Instance.new("TextButton")
+		actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+		actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
+		actionBtn.Size = UDim2.new(0, 118, 0, 38)
+		actionBtn.Font = Enum.Font.GothamBlack
+		actionBtn.TextSize = 13
+		actionBtn.BorderSizePixel = 0
+		actionBtn.AutoButtonColor = not owned
+		actionBtn.Parent = card
+		addCorner(actionBtn, 8)
+
+		if owned then
+			actionBtn.Text = "OWNED"
+			actionBtn.TextColor3 = Constants.Colors.BgDark
+			actionBtn.BackgroundColor3 = Constants.Colors.Success
+		else
+			local canAfford = currentState.Shards >= upg.cost
+			actionBtn.Text = string.format("%d SHARDS", upg.cost)
+			actionBtn.TextColor3 = if canAfford then Constants.Colors.BgDark else Constants.Colors.TextMuted
+			actionBtn.BackgroundColor3 = if canAfford then Constants.Colors.Shard else Constants.Colors.BgPanel
+		end
+
+		actionBtn.Activated:Connect(function()
+			if shopBusy or owned then
+				return
+			end
+			shopBusy = true
+			local ok, res = pcall(function()
+				return fnPurchaseItem:InvokeServer("upgrade", upg.id)
+			end)
+			if ok and typeof(res) == "table" then
+				if res.state then
+					currentState = res.state
+					MovementController.setOwnsDoubleJump(currentState.OwnsDoubleJump)
+				end
+				if not res.ok and typeof(res.message) == "string" then
+					showToast(res.message, "error")
+				end
+				updateHUD()
+				rebuildShopItems()
+			end
+			shopBusy = false
+		end)
+	end
+end
+
+local function applyServerState(state: Types.PlayerStateSnapshot): ()
+	currentState = state
+	if state.RunActive then
+		localRunStartClock = os.clock() - state.ElapsedTime
+	else
+		localRunStartClock = 0
+	end
+	MovementController.setOwnsDoubleJump(state.OwnsDoubleJump)
+	updateActiveCheckpointHighlight(state.CurrentStage)
+	updateHUD()
+	if shopOverlay.Visible then
+		rebuildShopItems()
+	end
+end
+
+local function updateResponsiveScale(): ()
+	local camera = Workspace.CurrentCamera
+	if not camera or not uiScale then
+		return
+	end
+	local view = camera.ViewportSize
+	local scale = math.clamp(math.min(view.X / 1280, view.Y / 720), 0.58, 1.15)
+	uiScale.Scale = scale
+end
+
+local function buildInterface(): ()
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local existing = playerGui:FindFirstChild("ShiftRunHUD")
+	if existing then
+		existing:Destroy()
+	end
+
+	screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "ShiftRunHUD"
+	screenGui.ResetOnSpawn = false
+	screenGui.IgnoreGuiInset = true
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = playerGui
+
+	-- Subtle full-screen phase / hazard edge pulse vignette
+	local vignette = Instance.new("Frame")
+	vignette.Name = "Vignette"
+	vignette.Size = UDim2.fromScale(1, 1)
+	vignette.BackgroundTransparency = 1
+	vignette.ZIndex = 1
+	vignette.Parent = screenGui
+	vignetteStroke = addStroke(vignette, Constants.Colors.Cyan, 8, 1)
+
+	local hudRoot = Instance.new("Frame")
+	hudRoot.Name = "HUDRoot"
+	hudRoot.Size = UDim2.fromScale(1, 1)
+	hudRoot.BackgroundTransparency = 1
+	hudRoot.ZIndex = 2
+	hudRoot.Parent = screenGui
+
+	uiScale = Instance.new("UIScale")
+	uiScale.Parent = hudRoot
+	updateResponsiveScale()
+
+	-- TOP CENTER: Stage / Timer / Best Pill
+	local topPill = Instance.new("Frame")
+	topPill.Name = "TopStatusPill"
+	topPill.AnchorPoint = Vector2.new(0.5, 0)
+	topPill.Position = UDim2.new(0.5, 0, 0, 14)
+	topPill.Size = UDim2.new(0, 296, 0, 56)
+	topPill.BackgroundColor3 = Constants.Colors.BgPanel
+	topPill.BackgroundTransparency = 0.14
+	topPill.BorderSizePixel = 0
+	topPill.Parent = hudRoot
+	addCorner(topPill, 14)
+	addStroke(topPill, Constants.Colors.Cyan, 1.5, 0.35)
+
+	lblStage = Instance.new("TextLabel")
+	lblStage.BackgroundTransparency = 1
+	lblStage.Position = UDim2.new(0, 14, 0, 7)
+	lblStage.Size = UDim2.new(0.5, -14, 0, 18)
+	lblStage.Font = Enum.Font.GothamBlack
+	lblStage.Text = "STAGE 01 / 10"
+	lblStage.TextColor3 = Constants.Colors.Cyan
+	lblStage.TextSize = 14
+	lblStage.TextXAlignment = Enum.TextXAlignment.Left
+	lblStage.Parent = topPill
+
+	lblBest = Instance.new("TextLabel")
+	lblBest.BackgroundTransparency = 1
+	lblBest.Position = UDim2.new(0.5, 0, 0, 7)
+	lblBest.Size = UDim2.new(0.5, -14, 0, 18)
+	lblBest.Font = Enum.Font.GothamBold
+	lblBest.Text = "BEST --:--.--"
+	lblBest.TextColor3 = Constants.Colors.TextMuted
+	lblBest.TextSize = 12
+	lblBest.TextXAlignment = Enum.TextXAlignment.Right
+	lblBest.Parent = topPill
+
+	lblTimer = Instance.new("TextLabel")
+	lblTimer.BackgroundTransparency = 1
+	lblTimer.Position = UDim2.new(0, 14, 0, 26)
+	lblTimer.Size = UDim2.new(1, -28, 0, 26)
+	lblTimer.Font = Enum.Font.Code
+	lblTimer.Text = "00:00.00"
+	lblTimer.TextColor3 = Constants.Colors.TextPrimary
+	lblTimer.TextSize = 23
+	lblTimer.TextXAlignment = Enum.TextXAlignment.Center
+	lblTimer.Parent = topPill
+
+	-- TOP RIGHT: Shards + Utility Controls
+	local topRight = Instance.new("Frame")
+	topRight.Name = "TopRightBar"
+	topRight.AnchorPoint = Vector2.new(1, 0)
+	topRight.Position = UDim2.new(1, -16, 0, 16)
+	topRight.Size = UDim2.new(0, 316, 0, 40)
+	topRight.BackgroundTransparency = 1
+	topRight.Parent = hudRoot
+
+	local topRightLayout = Instance.new("UIListLayout")
+	topRightLayout.FillDirection = Enum.FillDirection.Horizontal
+	topRightLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	topRightLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	topRightLayout.Padding = UDim.new(0, 6)
+	topRightLayout.Parent = topRight
+
+	-- Shard Pill
+	local shardPill = Instance.new("Frame")
+	shardPill.LayoutOrder = 1
+	shardPill.Size = UDim2.new(0, 92, 0, 38)
+	shardPill.BackgroundColor3 = Constants.Colors.BgPanel
+	shardPill.BackgroundTransparency = 0.14
+	shardPill.BorderSizePixel = 0
+	shardPill.Parent = topRight
+	addCorner(shardPill, 10)
+	addStroke(shardPill, Constants.Colors.Shard, 1.5, 0.2)
+
+	local diamond = Instance.new("Frame")
+	diamond.AnchorPoint = Vector2.new(0, 0.5)
+	diamond.Position = UDim2.new(0, 11, 0.5, 0)
+	diamond.Size = UDim2.new(0, 12, 0, 12)
+	diamond.Rotation = 45
+	diamond.BackgroundColor3 = Constants.Colors.Shard
+	diamond.BorderSizePixel = 0
+	diamond.Parent = shardPill
+
+	lblShards = Instance.new("TextLabel")
+	lblShards.BackgroundTransparency = 1
+	lblShards.Position = UDim2.new(0, 29, 0, 0)
+	lblShards.Size = UDim2.new(1, -35, 1, 0)
+	lblShards.Font = Enum.Font.GothamBlack
+	lblShards.Text = "0"
+	lblShards.TextColor3 = Constants.Colors.Shard
+	lblShards.TextSize = 15
+	lblShards.TextXAlignment = Enum.TextXAlignment.Left
+	lblShards.Parent = shardPill
+
+	local function makeTopButton(order: number, width: number, text: string, strokeColor: Color3): TextButton
+		local btn = Instance.new("TextButton")
+		btn.LayoutOrder = order
+		btn.Size = UDim2.new(0, width, 0, 38)
+		btn.BackgroundColor3 = Constants.Colors.BgPanel
+		btn.BackgroundTransparency = 0.14
+		btn.Font = Enum.Font.GothamBlack
+		btn.Text = text
+		btn.TextColor3 = Constants.Colors.TextPrimary
+		btn.TextSize = 12
+		btn.BorderSizePixel = 0
+		btn.Parent = topRight
+		addCorner(btn, 10)
+		addStroke(btn, strokeColor, 1.4, 0.25)
+		return btn
+	end
+
+	local btnShop = makeTopButton(2, 66, "SHOP", Constants.Colors.Magenta)
+	local btnReset = makeTopButton(3, 66, "RESET", Constants.Colors.BorderSubtle)
+	btnMute = makeTopButton(4, 66, "SFX ON", Constants.Colors.CyanDeep)
+
+	btnShop.Activated:Connect(function()
+		completeOverlay.Visible = false
+		shopOverlay.Visible = not shopOverlay.Visible
+		if shopOverlay.Visible then
+			rebuildShopItems()
+		end
+	end)
+
+	btnReset.Activated:Connect(function()
+		MovementController.requestReset("checkpoint")
+		showToast("Respawned at checkpoint", "info")
+	end)
+
+	btnMute.Activated:Connect(function()
+		isMuted = not isMuted
+		btnMute.Text = if isMuted then "MUTED" else "SFX ON"
+		btnMute.TextColor3 = if isMuted then Constants.Colors.TextMuted else Constants.Colors.TextPrimary
+		-- Note: Visual/procedural audio hook gated by isMuted (zero external rbxassetid:// used).
+	end)
+
+	-- Toast container directly under top status pill
+	toastContainer = Instance.new("Frame")
+	toastContainer.Name = "Toasts"
+	toastContainer.AnchorPoint = Vector2.new(0.5, 0)
+	toastContainer.Position = UDim2.new(0.5, 0, 0, 82)
+	toastContainer.Size = UDim2.new(0, 340, 0, 140)
+	toastContainer.BackgroundTransparency = 1
+	toastContainer.Parent = hudRoot
+
+	local toastLayout = Instance.new("UIListLayout")
+	toastLayout.FillDirection = Enum.FillDirection.Vertical
+	toastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	toastLayout.Padding = UDim.new(0, 6)
+	toastLayout.Parent = toastContainer
+
+	-- PHASE SHIFT BUTTON (Bottom-center on PC, thumb-friendly right-side on Mobile)
+	phaseButton = Instance.new("TextButton")
+	phaseButton.Name = "PhaseShiftButton"
+	phaseButton.Text = ""
+	phaseButton.BorderSizePixel = 0
+	phaseButton.BackgroundColor3 = Color3.fromRGB(10, 30, 44)
+	phaseButton.BackgroundTransparency = 0.08
+	phaseButton.AutoButtonColor = true
+	phaseButton.Parent = hudRoot
+
+	if isTouchDevice then
+		phaseButton.AnchorPoint = Vector2.new(1, 1)
+		phaseButton.Position = UDim2.new(1, -24, 1, -138)
+		phaseButton.Size = UDim2.new(0, 118, 0, 64)
+		addCorner(phaseButton, 18)
+	else
+		phaseButton.AnchorPoint = Vector2.new(0.5, 1)
+		phaseButton.Position = UDim2.new(0.5, 0, 1, -26)
+		phaseButton.Size = UDim2.new(0, 224, 0, 58)
+		addCorner(phaseButton, 16)
+	end
+
+	phaseButtonStroke = addStroke(phaseButton, Constants.Colors.Cyan, 2.5, 0)
+
+	phaseButtonTitle = Instance.new("TextLabel")
+	phaseButtonTitle.BackgroundTransparency = 1
+	phaseButtonTitle.Position = UDim2.new(0, 0, 0, 6)
+	phaseButtonTitle.Size = UDim2.new(1, 0, 0, 28)
+	phaseButtonTitle.Font = Enum.Font.GothamBlack
+	phaseButtonTitle.Text = "CYAN"
+	phaseButtonTitle.TextColor3 = Constants.Colors.Cyan
+	phaseButtonTitle.TextSize = if isTouchDevice then 19 else 22
+	phaseButtonTitle.Parent = phaseButton
+
+	phaseButtonHint = Instance.new("TextLabel")
+	phaseButtonHint.BackgroundTransparency = 1
+	phaseButtonHint.Position = UDim2.new(0, 0, 1, -22)
+	phaseButtonHint.Size = UDim2.new(1, 0, 0, 18)
+	phaseButtonHint.Font = Enum.Font.GothamBold
+	phaseButtonHint.Text = if isTouchDevice then "TAP TO SHIFT" else "[E / Q / SHIFT]  •  [R] RESET"
+	phaseButtonHint.TextColor3 = Constants.Colors.TextMuted
+	phaseButtonHint.TextSize = if isTouchDevice then 10 else 11
+	phaseButtonHint.Parent = phaseButton
+
+	phaseButton.Activated:Connect(function()
+		PhaseController.togglePhase()
+	end)
+
+	-- Mobile-only Double Jump touch button (visible once owned)
+	if isTouchDevice then
+		local djBtn = Instance.new("TextButton")
+		djBtn.Name = "DoubleJumpButton"
+		djBtn.AnchorPoint = Vector2.new(1, 1)
+		djBtn.Position = UDim2.new(1, -152, 1, -138)
+		djBtn.Size = UDim2.new(0, 88, 0, 64)
+		djBtn.BackgroundColor3 = Constants.Colors.BgPanel
+		djBtn.BackgroundTransparency = 0.08
+		djBtn.Font = Enum.Font.GothamBlack
+		djBtn.Text = "2X\nJUMP"
+		djBtn.TextColor3 = Constants.Colors.Success
+		djBtn.TextSize = 14
+		djBtn.Visible = false
+		djBtn.BorderSizePixel = 0
+		djBtn.Parent = hudRoot
+		addCorner(djBtn, 16)
+		addStroke(djBtn, Constants.Colors.Success, 2, 0.1)
+
+		djBtn.Activated:Connect(function()
+			MovementController.tryDoubleJump()
+		end)
+		doubleJumpBtn = djBtn
+	end
+
+	-- SHOP MODAL
+	shopOverlay = Instance.new("Frame")
+	shopOverlay.Name = "ShopOverlay"
+	shopOverlay.Size = UDim2.fromScale(1, 1)
+	shopOverlay.BackgroundColor3 = Color3.fromRGB(4, 6, 12)
+	shopOverlay.BackgroundTransparency = 0.42
+	shopOverlay.Visible = false
+	shopOverlay.ZIndex = 10
+	shopOverlay.Parent = screenGui
+
+	local shopCard = Instance.new("Frame")
+	shopCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	shopCard.Position = UDim2.fromScale(0.5, 0.5)
+	shopCard.Size = UDim2.new(0.92, 0, 0.78, 0)
+	shopCard.BackgroundColor3 = Constants.Colors.BgPanel
+	shopCard.BorderSizePixel = 0
+	shopCard.Parent = shopOverlay
+	addCorner(shopCard, 16)
+	addStroke(shopCard, Constants.Colors.Cyan, 2, 0.15)
+
+	local shopConstraint = Instance.new("UISizeConstraint")
+	shopConstraint.MaxSize = Vector2.new(540, 520)
+	shopConstraint.MinSize = Vector2.new(300, 320)
+	shopConstraint.Parent = shopCard
+
+	local shopHeader = Instance.new("TextLabel")
+	shopHeader.BackgroundTransparency = 1
+	shopHeader.Position = UDim2.new(0, 20, 0, 14)
+	shopHeader.Size = UDim2.new(0.55, 0, 0, 32)
+	shopHeader.Font = Enum.Font.GothamBlack
+	shopHeader.Text = "CYBER SHOP"
+	shopHeader.TextColor3 = Constants.Colors.TextPrimary
+	shopHeader.TextSize = 22
+	shopHeader.TextXAlignment = Enum.TextXAlignment.Left
+	shopHeader.Parent = shopCard
+
+	shopShardsLabel = Instance.new("TextLabel")
+	shopShardsLabel.BackgroundTransparency = 1
+	shopShardsLabel.Position = UDim2.new(0, 20, 0, 44)
+	shopShardsLabel.Size = UDim2.new(0.6, 0, 0, 20)
+	shopShardsLabel.Font = Enum.Font.GothamBold
+	shopShardsLabel.Text = "SHARDS: 0"
+	shopShardsLabel.TextColor3 = Constants.Colors.Shard
+	shopShardsLabel.TextSize = 13
+	shopShardsLabel.TextXAlignment = Enum.TextXAlignment.Left
+	shopShardsLabel.Parent = shopCard
+
+	local closeShop = Instance.new("TextButton")
+	closeShop.AnchorPoint = Vector2.new(1, 0)
+	closeShop.Position = UDim2.new(1, -16, 0, 16)
+	closeShop.Size = UDim2.new(0, 36, 0, 36)
+	closeShop.BackgroundColor3 = Constants.Colors.BgPanelLight
+	closeShop.Font = Enum.Font.GothamBlack
+	closeShop.Text = "X"
+	closeShop.TextColor3 = Constants.Colors.TextPrimary
+	closeShop.TextSize = 16
+	closeShop.BorderSizePixel = 0
+	closeShop.Parent = shopCard
+	addCorner(closeShop, 10)
+	addStroke(closeShop, Constants.Colors.BorderSubtle, 1.2, 0.2)
+	closeShop.Activated:Connect(function()
+		shopOverlay.Visible = false
+	end)
+
+	local speedrunShopBtn = Instance.new("TextButton")
+	speedrunShopBtn.AnchorPoint = Vector2.new(1, 0)
+	speedrunShopBtn.Position = UDim2.new(1, -60, 0, 16)
+	speedrunShopBtn.Size = UDim2.new(0, 118, 0, 36)
+	speedrunShopBtn.BackgroundColor3 = Constants.Colors.BgPanelLight
+	speedrunShopBtn.Font = Enum.Font.GothamBlack
+	speedrunShopBtn.Text = "NEW SPEEDRUN"
+	speedrunShopBtn.TextColor3 = Constants.Colors.Cyan
+	speedrunShopBtn.TextSize = 11
+	speedrunShopBtn.BorderSizePixel = 0
+	speedrunShopBtn.Parent = shopCard
+	addCorner(speedrunShopBtn, 10)
+	addStroke(speedrunShopBtn, Constants.Colors.CyanDeep, 1.2, 0.2)
+	speedrunShopBtn.Activated:Connect(function()
+		shopOverlay.Visible = false
+		MovementController.requestReset("speedrun")
+	end)
+
+	shopScroll = Instance.new("ScrollingFrame")
+	shopScroll.Position = UDim2.new(0, 16, 0, 74)
+	shopScroll.Size = UDim2.new(1, -32, 1, -90)
+	shopScroll.BackgroundTransparency = 1
+	shopScroll.BorderSizePixel = 0
+	shopScroll.ScrollBarThickness = 5
+	shopScroll.ScrollBarImageColor3 = Constants.Colors.Cyan
+	shopScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	shopScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	shopScroll.Parent = shopCard
+
+	local scrollLayout = Instance.new("UIListLayout")
+	scrollLayout.FillDirection = Enum.FillDirection.Vertical
+	scrollLayout.Padding = UDim.new(0, 10)
+	scrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	scrollLayout.Parent = shopScroll
+
+	-- RUN COMPLETE MODAL
+	completeOverlay = Instance.new("Frame")
+	completeOverlay.Name = "CompleteOverlay"
+	completeOverlay.Size = UDim2.fromScale(1, 1)
+	completeOverlay.BackgroundColor3 = Color3.fromRGB(4, 6, 12)
+	completeOverlay.BackgroundTransparency = 0.45
+	completeOverlay.Visible = false
+	completeOverlay.ZIndex = 12
+	completeOverlay.Parent = screenGui
+
+	local cCard = Instance.new("Frame")
+	cCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	cCard.Position = UDim2.fromScale(0.5, 0.5)
+	cCard.Size = UDim2.new(0.9, 0, 0, 320)
+	cCard.BackgroundColor3 = Constants.Colors.BgPanel
+	cCard.BorderSizePixel = 0
+	cCard.Parent = completeOverlay
+	addCorner(cCard, 18)
+	addStroke(cCard, Constants.Colors.FinishGold, 2.5, 0.05)
+
+	local cConstraint = Instance.new("UISizeConstraint")
+	cConstraint.MaxSize = Vector2.new(440, 340)
+	cConstraint.Parent = cCard
+
+	local cTitle = Instance.new("TextLabel")
+	cTitle.BackgroundTransparency = 1
+	cTitle.Position = UDim2.new(0, 0, 0, 22)
+	cTitle.Size = UDim2.new(1, 0, 0, 34)
+	cTitle.Font = Enum.Font.GothamBlack
+	cTitle.Text = "RUN COMPLETE!"
+	cTitle.TextColor3 = Constants.Colors.FinishGold
+	cTitle.TextSize = 28
+	cTitle.Parent = cCard
+
+	completeNewBestBadge = Instance.new("TextLabel")
+	completeNewBestBadge.BackgroundTransparency = 1
+	completeNewBestBadge.Position = UDim2.new(0, 0, 0, 56)
+	completeNewBestBadge.Size = UDim2.new(1, 0, 0, 20)
+	completeNewBestBadge.Font = Enum.Font.GothamBlack
+	completeNewBestBadge.Text = "NEW PERSONAL BEST!"
+	completeNewBestBadge.TextColor3 = Constants.Colors.Success
+	completeNewBestBadge.TextSize = 14
+	completeNewBestBadge.Visible = false
+	completeNewBestBadge.Parent = cCard
+
+	completeTimeLabel = Instance.new("TextLabel")
+	completeTimeLabel.BackgroundTransparency = 1
+	completeTimeLabel.Position = UDim2.new(0, 0, 0, 86)
+	completeTimeLabel.Size = UDim2.new(1, 0, 0, 46)
+	completeTimeLabel.Font = Enum.Font.Code
+	completeTimeLabel.Text = "00:00.00"
+	completeTimeLabel.TextColor3 = Constants.Colors.TextPrimary
+	completeTimeLabel.TextSize = 42
+	completeTimeLabel.Parent = cCard
+
+	completeBestLabel = Instance.new("TextLabel")
+	completeBestLabel.BackgroundTransparency = 1
+	completeBestLabel.Position = UDim2.new(0, 0, 0, 138)
+	completeBestLabel.Size = UDim2.new(1, 0, 0, 22)
+	completeBestLabel.Font = Enum.Font.GothamBold
+	completeBestLabel.Text = "BEST: --:--.--"
+	completeBestLabel.TextColor3 = Constants.Colors.TextMuted
+	completeBestLabel.TextSize = 14
+	completeBestLabel.Parent = cCard
+
+	completeBonusLabel = Instance.new("TextLabel")
+	completeBonusLabel.BackgroundTransparency = 1
+	completeBonusLabel.Position = UDim2.new(0, 0, 0, 168)
+	completeBonusLabel.Size = UDim2.new(1, 0, 0, 26)
+	completeBonusLabel.Font = Enum.Font.GothamBlack
+	completeBonusLabel.Text = "+150 BONUS SHARDS"
+	completeBonusLabel.TextColor3 = Constants.Colors.Shard
+	completeBonusLabel.TextSize = 18
+	completeBonusLabel.Parent = cCard
+
+	completeRunsLabel = Instance.new("TextLabel")
+	completeRunsLabel.BackgroundTransparency = 1
+	completeRunsLabel.Position = UDim2.new(0, 0, 0, 198)
+	completeRunsLabel.Size = UDim2.new(1, 0, 0, 20)
+	completeRunsLabel.Font = Enum.Font.Gotham
+	completeRunsLabel.Text = "Completions: 1"
+	completeRunsLabel.TextColor3 = Constants.Colors.TextMuted
+	completeRunsLabel.TextSize = 13
+	completeRunsLabel.Parent = cCard
+
+	local playAgainBtn = Instance.new("TextButton")
+	playAgainBtn.Position = UDim2.new(0.08, 0, 1, -68)
+	playAgainBtn.Size = UDim2.new(0.5, -6, 0, 46)
+	playAgainBtn.BackgroundColor3 = Constants.Colors.Cyan
+	playAgainBtn.Font = Enum.Font.GothamBlack
+	playAgainBtn.Text = "PLAY AGAIN"
+	playAgainBtn.TextColor3 = Constants.Colors.BgDark
+	playAgainBtn.TextSize = 15
+	playAgainBtn.BorderSizePixel = 0
+	playAgainBtn.Parent = cCard
+	addCorner(playAgainBtn, 10)
+	playAgainBtn.Activated:Connect(function()
+		completeOverlay.Visible = false
+		MovementController.requestReset("speedrun")
+	end)
+
+	local openShopBtn = Instance.new("TextButton")
+	openShopBtn.Position = UDim2.new(0.58, 6, 1, -68)
+	openShopBtn.Size = UDim2.new(0.34, 0, 0, 46)
+	openShopBtn.BackgroundColor3 = Constants.Colors.Magenta
+	openShopBtn.Font = Enum.Font.GothamBlack
+	openShopBtn.Text = "SHOP"
+	openShopBtn.TextColor3 = Constants.Colors.TextPrimary
+	openShopBtn.TextSize = 15
+	openShopBtn.BorderSizePixel = 0
+	openShopBtn.Parent = cCard
+	addCorner(openShopBtn, 10)
+	openShopBtn.Activated:Connect(function()
+		completeOverlay.Visible = false
+		shopOverlay.Visible = true
+		rebuildShopItems()
+	end)
+
+	updatePhaseUI(PhaseController.getPhase())
+end
+
+local function registerShardPart(inst: Instance): ()
+	if not inst:IsA("BasePart") then
+		return
+	end
+	local shardId = inst:GetAttribute("ShardId")
+	if typeof(shardId) == "string" then
+		shardPartsById[shardId] = inst
+		if hiddenShards[shardId] then
+			setShardVisualHidden(shardId, true)
+		end
+	end
+end
+
+function UIController.init(): ()
+	evStateUpdated = Net.getEvent("StateUpdated")
+	evNotification = Net.getEvent("Notification")
+	evRunCompleted = Net.getEvent("RunCompleted")
+	evShardCollected = Net.getEvent("ShardCollected")
+	evShardRespawned = Net.getEvent("ShardRespawned")
+	evCheckpointReached = Net.getEvent("CheckpointReached")
+	evPlayerHazardHit = Net.getEvent("PlayerHazardHit")
+	evRunTimerStarted = Net.getEvent("RunTimerStarted")
+
+	fnGetInitialState = Net.getFunction("GetInitialState")
+	fnPurchaseItem = Net.getFunction("PurchaseItem")
+	fnEquipTrail = Net.getFunction("EquipTrail")
+
+	buildInterface()
+
+	-- Index existing and streamed shards
+	for _, inst in CollectionService:GetTagged(Constants.Tags.SHARD) do
+		registerShardPart(inst)
+	end
+	table.insert(activeConnections, CollectionService:GetInstanceAddedSignal(Constants.Tags.SHARD):Connect(registerShardPart))
+
+	-- Listen to viewport resize for responsive scaling
+	local camera = Workspace.CurrentCamera
+	if camera then
+		table.insert(
+			activeConnections,
+			camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveScale)
+		)
+	end
+
+	-- Local PhaseController instant HUD sync
+	PhaseController.onPhaseChanged(updatePhaseUI)
+
+	-- Remote event handlers
+	table.insert(
+		activeConnections,
+		evStateUpdated.OnClientEvent:Connect(function(snapshot: any)
+			if typeof(snapshot) == "table" then
+				applyServerState(snapshot :: Types.PlayerStateSnapshot)
+			end
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evNotification.OnClientEvent:Connect(function(payload: any)
+			if typeof(payload) == "table" and typeof(payload.text) == "string" then
+				showToast(payload.text, payload.kind or "info")
+			end
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evRunTimerStarted.OnClientEvent:Connect(function()
+			currentState.RunActive = true
+			currentState.FinishedRun = false
+			localRunStartClock = os.clock()
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evShardCollected.OnClientEvent:Connect(function(payload: any)
+			if typeof(payload) == "table" and typeof(payload.shardId) == "string" then
+				setShardVisualHidden(payload.shardId, true)
+				if typeof(payload.position) == "Vector3" then
+					spawnShardBurst(payload.position, payload.isBonus == true)
+				end
+				if payload.isBonus == true then
+					showToast(string.format("+%d BONUS SHARDS!", payload.amount or Constants.BONUS_SHARD_VALUE), "gold")
+				end
+			end
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evShardRespawned.OnClientEvent:Connect(function(shardId: any)
+			if shardId == "ALL" then
+				for id in shardPartsById do
+					setShardVisualHidden(id, false)
+				end
+				table.clear(hiddenShards)
+			elseif typeof(shardId) == "string" then
+				setShardVisualHidden(shardId, false)
+			end
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evCheckpointReached.OnClientEvent:Connect(function(stageNum: any)
+			if typeof(stageNum) == "number" then
+				updateActiveCheckpointHighlight(stageNum)
+				if stageNum > 0 then
+					flashVignette(Constants.Colors.CheckpointActive, 0.45, 0.35)
+				end
+			end
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evPlayerHazardHit.OnClientEvent:Connect(function()
+			flashVignette(Constants.Colors.Error, 0.18, 0.4)
+		end)
+	)
+
+	table.insert(
+		activeConnections,
+		evRunCompleted.OnClientEvent:Connect(function(payload: any)
+			if typeof(payload) ~= "table" then
+				return
+			end
+			local data = payload :: Types.RunCompletePayload
+			completeTimeLabel.Text = Constants.formatTime(data.finishTime)
+			completeBestLabel.Text = "BEST: " .. Constants.formatTime(data.bestTime)
+			completeNewBestBadge.Visible = data.isNewBest
+			completeBonusLabel.Text = string.format("+%d BONUS SHARDS", data.bonusShards)
+			completeRunsLabel.Text = string.format("Completions: %d", data.completions)
+			shopOverlay.Visible = false
+			completeOverlay.Visible = true
+			flashVignette(Constants.Colors.FinishGold, 0.15, 0.65)
+		end)
+	)
+
+	-- 60 FPS RenderStepped loop: timer readout + spinning shards + Finish Portal rings
+	local animStart = os.clock()
+	table.insert(
+		activeConnections,
+		RunService.RenderStepped:Connect(function()
+			local t = os.clock() - animStart
+
+			-- Live Speedrun Timer display
+			if currentState.FinishedRun then
+				lblTimer.Text = Constants.formatTime(currentState.ElapsedTime)
+			elseif currentState.RunActive and localRunStartClock > 0 then
+				lblTimer.Text = Constants.formatTime(os.clock() - localRunStartClock)
+			else
+				lblTimer.Text = "00:00.00"
+			end
+
+			-- Smooth client-side shard bobbing & spin
+			for shardId, part in shardPartsById do
+				if part.Parent and not hiddenShards[shardId] then
+					local baseY = part:GetAttribute("BaseY")
+					if typeof(baseY) == "number" then
+						local pos = part.Position
+						local bobY = baseY + math.sin(t * 2.8 + pos.Z * 0.1) * 0.48
+						part.CFrame = CFrame.new(pos.X, bobY, pos.Z)
+							* CFrame.Angles(math.rad(45), t * 2.2 + pos.X * 0.2, math.rad(15))
+					end
+				end
+			end
+
+			-- Smooth client-side Finish Portal ring rotation
+			for _, ring in CollectionService:GetTagged(Constants.Tags.PORTAL_RING) do
+				if ring:IsA("BasePart") then
+					local speed = ring:GetAttribute("SpinSpeed")
+					local spd = if typeof(speed) == "number" then speed else 1.0
+					ring.CFrame = CFrame.new(ring.Position) * CFrame.Angles(0, 0, t * spd)
+				end
+			end
+		end)
+	)
+
+	-- Pull authoritative initial state once UI is ready
+	task.spawn(function()
+		local ok, state = pcall(function()
+			return fnGetInitialState:InvokeServer()
+		end)
+		if ok and typeof(state) == "table" then
+			applyServerState(state :: Types.PlayerStateSnapshot)
+		end
+	end)
+end
+
+function UIController.destroy(): ()
+	for _, conn in activeConnections do
+		if conn.Connected then
+			conn:Disconnect()
+		end
+	end
+	table.clear(activeConnections)
+	if screenGui and screenGui.Parent then
+		screenGui:Destroy()
+	end
+end
+
+return UIController
+]]></ProtectedString>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
